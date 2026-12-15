@@ -1,0 +1,52 @@
+---
+const wires=[
+'M-20 76H76l95 50h69','M25 144h58l93 49','M-15 252h65l75-40h82','M15 336h75l108-57','M48 441l122-64v-24l54-29','M62 476l146-77h68','M646 65h-50l-103 54h-60','M657 135h-81l-97 51','M624 224h-72l-56-30h-55','M646 310h-82l-91-48','M656 380h-72l-113-60','M606 460 490 399h-73','M24 110h48l60 32','M612 88h-31l-92 49','M20 388h34l107-57','M602 352l-105-56'
+];
+const tiles=Array.from({length:9},(_,i)=>[i%3,Math.floor(i/3)]).sort(([x,y],[a,b])=>x+y-a-b);
+---
+<svg class="stack" viewBox="0 0 640 480" fill="none" aria-hidden="true">
+ <defs>
+  <pattern id="iso" width="88" height="46.4" patternUnits="userSpaceOnUse"><path d="M0 0 88 46.4M0 46.4 88 0" stroke="#6587da" stroke-width=".55" opacity=".38"/></pattern>
+  <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle r=".76" cx="2" cy="2" fill="#2457dd"/></pattern>
+  <radialGradient id="haze"><stop stop-color="#84adff" stop-opacity=".48"/><stop offset="1" stop-color="#c8dcff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="side"><stop stop-color="#d5e6ff"/><stop offset=".48" stop-color="#9cbfff"/><stop offset=".505" stop-color="#5183f8"/><stop offset="1" stop-color="#a1c2ff"/></linearGradient>
+  <linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#fff" stop-opacity=".84"/><stop offset=".6" stop-color="#d6e6ff" stop-opacity=".75"/><stop offset="1" stop-color="#abcaff" stop-opacity=".86"/></linearGradient>
+  <linearGradient id="deep" x2=".9" y2=".3"><stop stop-color="#528dff"/><stop offset=".49" stop-color="#235fff"/><stop offset=".51" stop-color="#0539c6"/><stop offset="1" stop-color="#477cf9"/></linearGradient>
+  <linearGradient id="cap" x2=".8" y2=".7"><stop stop-color="#81bdff"/><stop offset=".72" stop-color="#3377ff"/><stop offset="1" stop-color="#2559fe"/></linearGradient>
+  <linearGradient id="left" x2=".2" y2="1"><stop stop-color="#427fff"/><stop offset="1" stop-color="#1046ee"/></linearGradient>
+  <linearGradient id="right" x2=".2" y2="1"><stop stop-color="#1539cd"/><stop offset="1" stop-color="#00269f"/></linearGradient>
+  <filter id="blur" x="-60%" width="220%" y="-70%" height="240%"><feGaussianBlur stdDeviation="13"/></filter>
+  <g id="block" stroke-linejoin="round" stroke-width="1.15">
+    <path d="M-44 0 0 23 44 0V55L0 78 -44 55Z" fill="url(#right)" stroke="#689bff"/>
+    <path d="M-44 0 0 23V78L-44 55Z" fill="url(#left)" stroke="#75b1ff"/>
+    <path d="M-44 0 0-23 44 0 0 23Z" fill="url(#cap)" stroke="#c2e1ff"/>
+    <path d="M-41 3 -2 24v48" stroke="#82bcff" opacity=".44"/>
+  </g>
+  <path id="plate" d="M-176-5 -10-93Q0-98 10-93L176-5Q186 0 176 5L10 93Q0 98 -10 93L-176 5Q-186 0 -176-5Z"/>
+  <path id="edge" d="M-181 0v15q0 3 5 5L-10 108Q0 113 10 108L176 20q5-3 5-5V0L0 94Z"/>
+ </defs>
+ <ellipse cx="322" cy="277" rx="323" ry="218" fill="url(#haze)"/>
+ <path fill="url(#iso)" opacity=".56" d="M0 0h640v480H0z"/>
+ {wires.map((d,i)=><path d={d} stroke="#719af5" stroke-width={i%3?1:1.5} opacity=".64"/>)}
+ {[[76,76],[83,144],[125,212],[90,336],[170,377],[596,65],[576,135],[552,224],[564,310],[584,380],[490,399],[161,331]].map(([x,y],i)=>
+ <g transform={`translate(${x} ${y})`}><circle r="4" fill="white" stroke="#4779ed" stroke-width="1.4"/><circle r="1.8" fill="#2455f2"/>{i%3===1&&<circle r="9" stroke="#5183f8" opacity=".4"/>}</g>)}
+ {[[143,58],[39,285],[107,419],[555,52],[604,275],[524,428],[372,449],[215,93]].map(([x,y])=><path d={`M${x-4} ${y}h8m-4 -4v8`} stroke="#3d6df5"/>)}
+ <g transform="translate(320 0)">
+  <use href="#plate" y="370" fill="#3874fc" filter="url(#blur)" opacity=".36"/>
+  {[333,254,177].map((y,i)=><g transform={`translate(0 ${y}) scale(${1-i*.07})`}>
+   <use href="#edge" fill={i===1?'url(#deep)':'url(#side)'} stroke="#356ef3" stroke-width="1.2"/>
+   <use href="#plate" fill={i===1?'#7baaff':'url(#glass)'} stroke="#4177f9" stroke-width="1.4"/>
+   <use href="#plate" fill="url(#iso)" opacity=".8"/>
+   <use href="#plate" transform="scale(.962)" stroke="white" stroke-width="1.5"/>
+   <use href="#plate" transform="scale(.81)" stroke="#3673f7" stroke-dasharray="4 4" opacity=".85"/>
+   <use href="#plate" transform="translate(0 -9) scale(.72)" fill="#134eef" filter="url(#blur)" opacity=".42"/>
+   <path d="m-174 11 165 88q9 4 18 0L174 11" stroke="white" opacity=".68"/>
+   {[-1,1].map(s=><g transform={`scale(${s} 1)`}><circle cx="157" cy="0" r="3" fill="#fff" stroke="#2264ef"/><path d="m13 81 123-65" stroke="#fff" stroke-width="2"/>{Array.from({length:9},(_,n)=><path d={`M${104+n*6} ${50-n*3.18}v6`} stroke={i===1?'#b5e5ff':'#336ff6'} stroke-width="2"/>)}</g>)}
+   {i>0&&[-1,1].map(s=><path d={`M${s*158} 8v74`} stroke="#2c61e3" stroke-dasharray="4 4"/>)}
+  </g>)}
+  <g transform="translate(0 73)">
+   {tiles.map(([x,y])=><g transform={`translate(${(x-y)*46} ${(x+y)*24 - (x===1&&y===0?25:0)})`}><use href="#block"/>{x===0&&y===2&&<path d="M-36 21v26l22 11V32Z" fill="url(#dots)"/>}</g>)}
+  </g>
+  <path d="M-136 121V61l136-72 136 72v60M-136 61 0 133l136-72M0 133v66" stroke="#3265f6" stroke-dasharray="4 5" opacity=".5" transform="translate(0 28)"/>
+ </g>
+</svg>

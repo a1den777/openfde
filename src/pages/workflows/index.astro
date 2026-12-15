@@ -1,0 +1,97 @@
+---
+import Layout from '../../components/Layout.astro';
+import Flow from '../../components/Flow.astro';
+import {workflows} from '../../workflows.mjs';
+import {url} from '../../data';
+import {ArrowRight,ArrowUpRight,Workflow,Box,Users,Search,Download} from 'lucide-astro';
+const views=[['flows','工作流',Workflow],['tools','工具',Box],['people','创作者',Users]];
+---
+<Layout title="AI 工作流" active="workflows/" desc="给一人公司（OPC）和独立创作者的 AI 工作流。用旧文章、录播、会议和邮件，做出可以复用的内容与交付物。">
+<div class="wrap page library">
+ <div class="eyebrow">AI Workflows</div>
+ <h1>AI 工作流</h1>
+ <p class="subtitle">一人公司（OPC）和独立创作者如何把旧稿、录播和客户往来变成新的工作成果？</p>
+ <div class="toolbar">
+  <div class="modes">{views.map(([key,label,Icon],i)=><button data-mode={key} aria-pressed={i===0?'true':'false'}><Icon size={17}/>{label}</button>)}</div>
+  <label><Search size={17}/><input type="search" aria-label="查找工作流" placeholder="搜工具、作者或素材"/></label>
+ </div>
+ <div class="filters">{['全部',...new Set(workflows.map(f=>f.category))].map((c,i)=><button aria-pressed={i===0?'true':'false'} data-group={i?c:''}>{c}</button>)}</div>
+ <div class="cards" id="collection" data-view="flows">
+ {workflows.map(w=>
+   <article class="card" data-category={w.category} data-entry={[w.category,w.role,w.tool,w.author,w.account,w.title,...w.chain,w.about,w.reference].join(' ').toLowerCase()} style={'--accent:'+w.color}>
+    <a href={url('workflows/'+w.id+'/')} class="entry-link">
+     <div class="only-flow"><Flow item={w}/></div>
+     <div class="copy">
+      <div class="byline"><b>{w.category}</b><span>{w.role}</span></div>
+      <h2 class="only-flow">{w.title}</h2>
+      <h2 class="only-tool">{w.tool}</h2>
+      <h2 class="only-person">{w.author} <small>{w.account}</small></h2>
+      <p class="only-flow">{w.about}</p>
+      <p class="other">{w.reference}</p>
+     </div>
+    </a>
+    <div class="bottom">
+     <a class="only-flow" href={url('workflows/'+w.id+'/')}><span>{w.tool}</span><ArrowRight size={17}/></a>
+     <a class="other" href={url('workflows/'+w.id+'/')}>查看用法 <ArrowRight size={15}/></a>
+     <a class="only-tool" href={w.links[0][1]} target="_blank" rel="noopener">原项目 <ArrowUpRight size={15}/></a>
+     <a class="only-person" href={(w.links.find(([,link])=>link.includes('x.com/'))||w.links[0])[1]} target="_blank" rel="noopener">{w.links.some(([,link])=>link.includes('x.com/'))?'查看 X':'作者来源'} <ArrowUpRight size={15}/></a>
+    </div>
+   </article>
+ )}
+ </div>
+ <div id="nothing" hidden>没有符合条件的工作流。<button>重置筛选</button></div>
+ <div class="pack"><span>想把步骤和提示词留在本地？</span><a class="btn light" href={url('workflows/openfde.md')} download="OpenFDE-AI工作流.md"><Download size={17}/>下载全部工作流</a></div>
+</div>
+<script>
+ const list=document.querySelector<HTMLElement>('#collection')!;
+ const search=document.querySelector<HTMLInputElement>('.library input')!;
+ const modes=document.querySelectorAll<HTMLButtonElement>('[data-mode]');
+ const filters=document.querySelectorAll<HTMLButtonElement>('[data-group]');
+ const empty=document.querySelector<HTMLElement>('#nothing')!;
+ let group='';
+ function refresh(){
+  const keywords=search.value.trim().toLowerCase().split(/\s+/);
+  for(const b of filters)b.setAttribute('aria-pressed',String(b.dataset.group===group));
+  list.querySelectorAll<HTMLElement>('article').forEach(a=>{
+   a.hidden=!!(group&&a.dataset.category!==group)||!keywords.every(k=>a.dataset.entry!.includes(k));
+  });
+  empty.hidden=!!list.querySelector('article:not([hidden])');
+ }
+ function changeMode(){
+  const key=location.hash.slice(1);
+  list.dataset.view=['people','tools'].includes(key)?key:'flows';
+  modes.forEach(b=>b.setAttribute('aria-pressed',String(list.dataset.view===b.dataset.mode)));
+ }
+ modes.forEach(b=>b.onclick=()=>location.hash=b.dataset.mode!);
+ window.addEventListener('hashchange',changeMode);changeMode();
+ filters.forEach(b=>b.onclick=()=>{group=b.dataset.group!;refresh()});
+ search.oninput=refresh;
+ empty.querySelector('button')!.onclick=()=>{search.value='';group='';refresh()};
+ refresh();
+</script>
+<style>
+.library{padding-top:50px}
+.toolbar,.modes,.modes button,label,.bottom,.bottom a,.byline,.pack{display:flex;align-items:center}
+.toolbar,.bottom,.pack{justify-content:space-between}
+.toolbar{margin-top:31px;border-bottom:1px solid var(--line);padding-bottom:14px;gap:16px;flex-wrap:wrap}
+.modes{gap:28px}
+.modes button{gap:8px;height:38px;font-size:16px;position:relative;color:var(--muted)}
+.modes button[aria-pressed=true]{color:var(--blue);font-weight:650}
+.modes button[aria-pressed=true]:after{content:'';height:3px;border-radius:4px;position:absolute;inset:auto 0 -15px;background:var(--blue)}
+label{padding:9px 12px;color:#697892;gap:9px;border-radius:8px;border:1px solid #dbe1ec;font-size:14px}
+label:focus-within{border-color:var(--blue)}input{border:0;outline:0;min-width:0;flex:1;color:var(--ink)}
+.filters{margin:23px 0}
+.card .entry-link{flex:1}
+.byline{gap:10px;font-size:13px;color:var(--muted)}
+.byline b{color:var(--accent)}
+h2{margin-top:12px;font-size:20px;line-height:1.5;letter-spacing:-.5px}
+h2 small{font-size:13px;font-weight:450;color:var(--muted);letter-spacing:0}
+.bottom{margin:0 22px;border-top:1px solid var(--line);font-size:14px;color:var(--blue)}
+.bottom a{gap:5px;padding:16px 0;font-weight:550}
+.bottom a.only-flow{width:100%;justify-content:space-between}
+.bottom a:hover{text-decoration:underline}
+[data-view=flows] .other,[data-view]:not([data-view=flows]) .only-flow,[data-view]:not([data-view=tools]) .only-tool,[data-view]:not([data-view=people]) .only-person{display:none}
+#nothing,.pack{margin-top:30px;padding:23px;border-radius:10px;background:#f5f8ff;color:var(--muted);gap:15px;flex-wrap:wrap}
+#nothing button{color:var(--blue)}
+@media(max-width:715px){.modes{gap:20px}.modes button{font-size:15px;gap:5px}.toolbar{flex-direction:column-reverse;align-items:stretch;margin-top:20px}label{width:100%}.filters button{padding:7px 8px;font-size:12px}.library{padding-top:34px}}
+</style>

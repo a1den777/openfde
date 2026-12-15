@@ -1,0 +1,14 @@
+---
+import Layout from '../components/Layout.astro';
+import {research,url} from '../data';
+import {Content} from '../articles/research.md';
+import Share from '../components/Share.astro';
+import {topics} from '../community/topics.mjs';
+---
+<Layout title={research} active="research/" poster="careers" desc="从制造业到云厂商，结合国内和北美公开招聘样本，按交付成果拆解五类 FDE 岗位。">
+ <article class="prose"><div class="eyebrow">Research / 01</div>
+ <Content/>
+ <div class="note"><Share item={topics.find(t=>t.id==='careers')}/></div>
+ <div class="actions"><a class="btn" href={url('community/#careers')}>求职话题</a>
+ <a class="btn light" href={url('resources/')}>查看岗位与行业资源 →</a></div></article>
+</Layout>

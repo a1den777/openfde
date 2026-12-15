@@ -1,0 +1,10 @@
+---
+import Layout from '../components/Layout.astro';
+import {resources,url} from '../data';
+import {ArrowUpRight} from 'lucide-astro';
+---
+<Layout title="资源导航" active="resources/"><div class="wrap page">
+<div class="eyebrow">Resources</div><h1>资源导航</h1><p class="subtitle">查找国内外岗位、原始案例和可复用的开源项目。</p>
+<div class="actions"><a class="btn light" href={url('workflows/#tools')}>浏览 AI 工作流工具 →</a><a class="btn light" href={url('workflows/#people')}>了解创作者 →</a></div>
+{resources.map(g=><section class="section"><div class="row"><h2>{g.group}</h2></div><div class="more">{g.links.map(([title,desc,url])=><a href={url} target="_blank" rel="noopener"><h3>{title}<ArrowUpRight size={19}/></h3><p>{desc}</p></a>)}</div></section>)}
+</div></Layout>

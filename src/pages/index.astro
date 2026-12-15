@@ -1,0 +1,40 @@
+---
+import {ArrowRight,MessagesSquare,ArrowUpRight,BookOpen} from 'lucide-astro';
+import Layout from '../components/Layout.astro';
+import Card from '../components/Card.astro';
+import Stack from '../components/Stack.astro';
+import Flow from '../components/Flow.astro';
+import {workflows} from '../workflows.mjs';
+import {cases,url,research} from '../data';
+---
+<Layout>
+<section class="hero">
+ <div class="wrap intro">
+  <div class="lead">
+   <div class="eyebrow">Forward Deployed Engineering</div>
+   <h1>Open<span>FDE</span></h1>
+   <h2>企业 AI 落地实践社区</h2>
+   <p>拆解企业案例，分享一人公司与独立创作者的 AI 工作流。</p>
+   <div class="actions">
+    <a href={url('cases/')} class="btn">探索案例<ArrowRight size={18}/></a>
+    <a href={url('community/')} class="btn light"><MessagesSquare size={18}/>进入社区</a>
+   </div>
+  </div>
+  <Stack/>
+ </div>
+</section>
+<section class="wrap section">
+ <div class="row"><h2>精选案例</h2><a href={url('cases/')}>查看全部<ArrowRight size={17}/></a></div>
+ <div class="cards">{cases.map(item=><Card item={item}/>)}</div>
+</section>
+<section class="wrap section">
+ <div class="row"><h2>AI 工作流</h2><a href={url('workflows/')}>查看全部<ArrowRight size={17}/></a></div>
+ <div class="cards">{workflows.slice(0,3).map(w=>
+  <a class="card" href={url('workflows/'+w.id+'/')}><Flow item={w}/><div class="copy"><h3>{w.title}<ArrowUpRight size={19}/></h3><p>{w.about}</p></div></a>
+ )}</div>
+</section>
+<section class="wrap more">
+ <a href={url('research/')}><div class="kicker"><BookOpen size={19}/>研究文章<ArrowUpRight size={21}/></div><h3>{research}</h3><p>从公开岗位的验收标准看，五类前线部署工程师分别交付什么。</p></a>
+ <a href={url('community/#anker')}><div class="kicker"><MessagesSquare size={19}/>社区讨论<ArrowUpRight size={21}/></div><h3>同一个人用两种语言催单，客服该补发几次？</h3><p>围绕安克创新的案例，讨论多语言工单去重、人工复核与验收方式。</p></a>
+</section>
+</Layout>

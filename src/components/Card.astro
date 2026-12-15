@@ -1,0 +1,11 @@
+---
+import Cover from './Cover.astro';
+import {url} from '../data';
+import {ArrowUpRight} from 'lucide-astro';
+const {item}=Astro.props;
+---
+<a class="card" href={url('cases/'+item.id+'/')} data-tags={[item.industry,...item.tags].join(' ')}>
+ <div class="picture"><Cover name={item.id}/><span>{item.industry}</span></div>
+ <div class="copy"><h3>{item.shortTitle || item.title}<ArrowUpRight size={19}/></h3><p>{item.description}</p>
+ <div class="tags">{item.tags.map(tag=><span>{tag}</span>)}</div></div>
+</a>

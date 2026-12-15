@@ -1,0 +1,104 @@
+---
+import Layout from '../../components/Layout.astro';
+import Flow from '../../components/Flow.astro';
+import {workflows} from '../../workflows.mjs';
+import {url} from '../../data';
+import {ArrowLeft,ArrowUpRight,ArrowRight,Copy,ClipboardCheck} from 'lucide-astro';
+export function getStaticPaths(){
+ return workflows.map((item,i)=>({params:{id:item.id},props:{item,next:workflows[(i+1)%workflows.length]}}));
+}
+const {item:w,next}=Astro.props;
+---
+<Layout title={w.title} desc={w.about} active="workflows/">
+ <div class="wrap reading">
+  <a class="back" href={url('workflows/')}><ArrowLeft size={16}/>AI 工作流</a>
+  <div class="split">
+   <article>
+    <div class="eyebrow">{w.category} / {w.role}</div>
+    <h1>{w.title}</h1><p class="subtitle">{w.about}</p>
+    <div class="diagram"><Flow item={w}/></div>
+    <h2>操作步骤</h2>
+    <p class="muted">OpenFDE 根据公开资料改编，下面的示例用于演示。</p>
+    <ol>{w.steps.map(([name,body],i)=><li><b>0{i+1}</b><div><h3>{name}</h3><p>{body}</p></div></li>)}</ol>
+    <h2>看一个例子</h2>
+    <div class="example">{[['输入素材',w.sample],['期望输出',w.result]].map(([name,body])=><section><strong>{name}</strong><p>{body}</p></section>)}</div>
+    {w.related&&<a class="back more-info" href={url(w.related[1])}>{w.related[0]}<ArrowRight size={16}/></a>}
+    <div id="prompt" class="panel">
+     <h2>可复用提示词</h2>
+     <p id="instructions">{w.prompt}</p>
+     <label for="materials">替换成自己的素材（选填）</label>
+     <textarea id="materials" rows="4" maxlength="30000" placeholder="贴入脱敏内容，或留空复制模板。"></textarea>
+     <div class="buttons"><button type="button" class="btn"><Copy size={16}/><span aria-live="polite">复制提示词</span></button><button class="fill" type="button">填入示例</button><button class="clear" type="button" hidden>清空</button></div>
+     <textarea class="manual" rows="5" readonly hidden aria-label="请手动复制完整提示词"></textarea>
+     <p class="muted">仅在当前页面拼接文本。复制后粘贴到你常用的 AI 工具中运行。</p>
+    </div>
+    <div class="verify"><ClipboardCheck size={20}/><div><strong>怎么验收</strong><p>{w.check}</p></div></div>
+    <a href={url('workflows/'+next.id+'/')} class="next">下一条 · {next.title}<ArrowRight size={18}/></a>
+   </article>
+   <aside class="panel">
+    <span class="source">工具与出处</span>
+    <h2>{w.tool}</h2>
+    <div class="author">{w.author} · {w.account}</div>
+    <p>{w.reference}</p>
+    {w.links.map(([name,link])=><a href={link} rel="noopener" target="_blank">{name}<ArrowUpRight size={15}/></a>)}
+    <a href="#prompt" class="btn light">使用提示词 <ArrowRight size={16}/></a>
+   </aside>
+  </div>
+ </div>
+</Layout>
+<script>
+ const box=document.querySelector<HTMLTextAreaElement>('#materials')!;
+ const manual=document.querySelector<HTMLTextAreaElement>('.manual')!;
+ const reset=document.querySelector<HTMLButtonElement>('.clear')!;
+ const fill=document.querySelector<HTMLButtonElement>('.fill')!;
+ const copy=document.querySelector<HTMLButtonElement>('#prompt button.btn')!;
+ const state=copy.querySelector('span')!;
+ let timer:number;
+ function update(){
+  reset.hidden=!box.value;fill.hidden=!!box.value;manual.hidden=true;
+  state.textContent=box.value.trim()?'复制指令与素材':'复制提示词';
+ }
+ box.oninput=update;
+ fill.onclick=()=>{box.value=document.querySelector('.example p')!.textContent!;update()};
+ reset.onclick=()=>{box.value='';update();box.focus()};
+ copy.onclick=async()=>{
+  const output=document.querySelector('#instructions')!.textContent+'\n\n素材\n'+(box.value.trim()||'【在这里粘贴脱敏素材】');
+  clearTimeout(timer);
+  try {await navigator.clipboard.writeText(output);state.textContent='已复制';timer=window.setTimeout(update,2100)}
+  catch {manual.hidden=false;manual.value=output;manual.select();state.textContent='请手动复制'}
+ };
+ update();
+</script>
+<style>
+.reading{max-width:1100px;padding:38px 0 84px}
+.back,.next,aside a,.buttons,.verify{display:flex;align-items:center;gap:8px}
+.back,.next,aside a{font-size:14px;color:var(--blue);width:fit-content}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:62px;margin-top:34px}
+h1{font-size:clamp(29px,3vw,39px);line-height:1.4;letter-spacing:-1px;margin-top:13px;text-wrap:balance}
+p{line-height:1.9;color:#384862}.diagram{border-radius:14px;overflow:hidden;margin:26px 0 34px}
+h2{font-size:24px;margin:32px 0 12px}
+.muted,.author{font-size:14px;color:var(--muted)}
+ol{padding:0;list-style:none}li{display:flex;gap:15px;margin:24px 0}li b{color:var(--blue);font:500 15px 'IBM Plex Mono';padding-top:3px}
+li h3{font-size:18px;margin:0 0 6px}
+aside{align-self:start;padding:24px;position:sticky;top:22px}
+.source{font-size:14px;color:var(--blue);font-weight:600}
+aside h2{margin:20px 0 6px;font-size:23px}
+aside p{margin:18px 0;font-size:14px}
+aside a{margin:12px 0;line-height:1.5}
+aside .btn{width:100%;color:var(--ink);margin:22px 0 0}
+.example{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+section{padding:20px 23px}section+section{background:#f4f8ff;border-top:1px solid var(--line)}
+section p{white-space:pre-line;font-size:15px;margin-top:8px}
+.more-info{margin-top:15px}
+#prompt{padding:26px;margin:32px 0;scroll-margin:22px}
+#prompt h2{margin-top:0;font-size:21px}
+label{display:block;margin:20px 0 10px;font-size:14px;font-weight:600}
+textarea{width:100%;padding:14px;font:inherit;font-size:15px;line-height:1.7;border:1px solid #ccd6e5;border-radius:8px;resize:vertical}
+.buttons{margin:12px 0;gap:18px;flex-wrap:wrap}
+.buttons button:not(.btn){color:var(--blue);font-size:14px}
+.verify{align-items:flex-start;gap:12px;background:#edf8f5;color:#096c62;padding:21px;border-radius:12px}
+.verify svg,.next svg{flex:none}.verify p{margin-top:5px;font-size:15px}
+.next{margin-top:26px}
+@media(max-width:900px){.split{gap:24px;grid-template-columns:minmax(0,1fr) 255px}aside{padding:18px}}
+@media(max-width:740px){.split{grid-template-columns:minmax(0,1fr);margin-top:25px}.reading{padding-top:26px}aside{position:static}#prompt{padding:18px}.buttons{gap:12px}}
+</style>

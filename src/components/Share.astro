@@ -1,0 +1,42 @@
+---
+import {Copy,Download,Check} from 'lucide-astro';
+import {url} from '../data';
+const {item}=Astro.props;
+const text=[item.title,item.body,item.insight,item.question,'选自 OpenFDE《'+item.source+'》','参考 · '+item.by,['#OpenFDE','#FDE',...item.tags.map(t=>'#'+t)].join(' ')].join('\n\n');
+---
+<div class="share-tools">
+ <button type="button" data-copy={text} data-path={url(item.path)}><Copy size={16}/><Check class="done" size={16}/><span aria-live="polite">复制分享文案</span></button>
+ <a href={url('share/'+item.id+'.png')} download={'OpenFDE-'+item.id+'.png'}><Download size={16}/>下载配图</a>
+ <textarea aria-label="分享文案，选中后复制" readonly hidden rows="6"></textarea>
+</div>
+<script>
+ document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach(btn=>{
+  let timer:number;
+  btn.onclick=async()=>{
+   const link=new URL(btn.dataset.path!,location.href);
+   const publicHost=link.protocol==='https:'&&!['localhost','127.0.0.1','[::1]'].includes(link.hostname);
+   const text=btn.dataset.copy+(publicHost?'\n'+link.href:'');
+   const label=btn.querySelector('span')!;
+   const area=btn.parentElement!.querySelector('textarea')!;
+   clearTimeout(timer);
+   try{
+    await navigator.clipboard.writeText(text);
+    area.hidden=true;
+    label.textContent='文案已复制';
+    btn.classList.add('copied');
+   }catch{
+    area.value=text;area.hidden=false;area.select();
+    label.textContent='请手动复制';
+   }
+   timer=window.setTimeout(()=>{label.textContent='复制分享文案';btn.classList.remove('copied')},2500);
+  }
+ });
+</script>
+<style>
+.share-tools{display:flex;gap:12px 23px;flex-wrap:wrap;align-items:center;font-size:14px}
+.share-tools a,.share-tools button{color:#44546f!important;text-decoration:none!important;display:inline-flex;align-items:center;gap:7px;line-height:1.6}
+.share-tools a:hover,.share-tools button:hover,.share-tools .copied{color:var(--blue)!important}
+.share-tools textarea{width:100%;font:inherit;line-height:1.65;padding:10px;border-radius:6px;border:1px solid #ccd6e5}
+.share-tools :global(.done),.share-tools .copied :global(svg:first-child){display:none}
+.share-tools .copied :global(.done){display:block}
+</style>

@@ -1,0 +1,19 @@
+---
+import {FileText, Layers, GalleryHorizontal, Video, Captions, BookOpen, Mic, ListChecks, ClipboardCheck, Files, Link, Rss, Filter, Newspaper, Mail, Split, FilePenLine,ArrowRight} from 'lucide-astro';
+const {item}=Astro.props;
+const icons={text:FileText,layers:Layers,gallery:GalleryHorizontal,video:Video,captions:Captions,book:BookOpen,mic:Mic,list:ListChecks,check:ClipboardCheck,files:Files,link:Link,rss:Rss,filter:Filter,news:Newspaper,mail:Mail,split:Split,edit:FilePenLine};
+---
+<div class="flow" style={'--tone:'+item.color}>
+{item.chain.map((label,i)=>{
+ const Icon=icons[item.icons[i]];
+ return <>{i>0&&<div class="line"><ArrowRight size={17}/></div>}<div class="step"><div class="square"><Icon size={23} stroke-width="1.8"/></div>{label}</div></>
+})}
+</div>
+<style>
+.flow{display:flex;align-items:center;justify-content:center;padding:25px 6% 22px;background-color:color-mix(in srgb,var(--tone) 6%,white);background-image:radial-gradient(color-mix(in srgb,var(--tone) 13%,transparent) .75px,transparent 1px);background-size:14px 14px;color:var(--tone)}
+.step{display:grid;justify-items:center;gap:10px;font-size:13px;font-weight:600;min-width:62px;white-space:nowrap}
+.square{display:grid;place-items:center;background:white;border-radius:13px;border:1px solid color-mix(in srgb,var(--tone) 18%,white);width:48px;height:48px;box-shadow:0 3px 7px color-mix(in srgb,var(--tone) 9%,transparent)}
+.step:nth-child(3) .square{background:var(--tone);color:white;box-shadow:0 4px 8px color-mix(in srgb,var(--tone) 23%,transparent);border-color:var(--tone)}
+.line{display:flex;align-items:center;flex:1;max-width:86px;margin:-26px 4px 0;opacity:.65}
+.line:before{content:"";height:1px;flex:1;border-bottom:1px dashed currentColor}
+</style>

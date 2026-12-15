@@ -1,0 +1,20 @@
+---
+import Layout from '../components/Layout.astro';
+import {url,repo} from '../data';
+---
+<Layout title="关于与参与共建" active="about/">
+ <article class="prose">
+ <div class="eyebrow">About OpenFDE</div><h1>把企业现场的问题带进开源社区</h1>
+ <p>OpenFDE 面向想做企业 AI 交付的开发者和业务团队。我们从国内企业的实际工作出发，参考全球前线部署工程师（Forward Deployed Engineer）的经验，研究一个方案怎么从需求走到验收。</p>
+ <p>你可以从<a href={url('research/')}>岗位研究</a>中找到想练习的能力，打开<a href={url('cases/')}>案例库</a>了解企业如何解决问题，也可以从<a href={url('community/')}>社区话题</a>挑一个问题，带去和同行交流。</p>
+ <h2>我们怎样处理资料</h2>
+ <p>在<a href={url('workflows/')}>AI 工作流</a>里，我们也关注一人公司（OPC）和独立创作者如何用 AI 处理旧稿、访谈和客户往来。每条工作流都列出工具来源、可复制的步骤和需要人工核对的部分。</p>
+ <p>企业公开披露的结果会附原始链接。我们会区分公开事实、独立分析和模拟数据。招聘和工具信息通过<a href={url('resources/')}>资源导航</a>直达原站。</p>
+ <h2 id="join">参与共建</h2>
+ <p>一个能让现有方案出错的例子，就值得提交。比如公司团购先谈妥了折扣，临时改成分批发货，优惠应该按总量还是按每批计算？</p>
+ <ol><li>写下谁在使用系统、他想完成什么、目前卡在哪里。</li><li>附上可公开的原始链接或一组模拟数据，说明预期结果。</li><li>也可以直接修改案例 Markdown，或提交实现、测试和运行说明。请去除客户身份、订单号、密钥等敏感信息。</li></ol>
+ <div class="actions"><a class="btn light" href={url('contribute.md')} download="OpenFDE-投稿模板.md">下载投稿模板 ↓</a>
+ {repo&&<a href={repo+'/issues/new'} class="btn">提交 GitHub Issue ↗</a>}</div>
+ {repo&&<p><a href={repo}>查看 GitHub 源码与提交记录 ↗</a></p>}
+ </article>
+</Layout>

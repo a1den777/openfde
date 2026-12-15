@@ -1,0 +1,81 @@
+---
+import {Github,Search,Menu,X,ArrowUpRight,ArrowRight} from 'lucide-astro';
+import '@fontsource-variable/inter/index.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '../styles.css';
+import {cases,nav,url,repo,research,resources} from '../data';
+import {workflows} from '../workflows.mjs';
+const {title='',desc='面向前线部署工程师的开源实践社区，拆解中国企业的真实业务案例，复现 AI 解决方案。',active='',poster=''}=Astro.props;
+const fullTitle=title ? title+' · OpenFDE':'OpenFDE · 企业 AI 落地实践社区';
+const canonical=new URL(Astro.url.pathname,Astro.site);
+const results=[
+ ...cases.map(i=>[i.industry,i.title,url('cases/'+i.id+'/'),i.tags.join(' ')+i.description+i.id+i.shortTitle]),
+ ['研究',research,url('research/'),'招聘 求职 业务建模 岗位 制造业 云厂商'],
+ ['工作流','AI 工作流 · 一人公司与创作者',url('workflows/'),'OPC 个人提效 存量内容 工具 作者'],
+ ...workflows.map(w=>['工作流',w.title,url('workflows/'+w.id+'/'),[w.role,w.category,w.tool,w.author,w.account,w.about,...w.chain].join(' ')]),
+ ['社区','社区话题',url('community/'),'交流 分享 海报 提问 工作求职 实践 讨论 案例'],
+ ...resources.flatMap(g=>g.links.map(([name,info,link])=>[g.group,name,link,info])),
+ ['社区','关于 OpenFDE 与参与共建',url('about/'),'贡献 投稿']
+];
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+ <link rel="icon" href={url('logo.svg')} type="image/svg+xml"/>
+ <meta name="description" content={desc}/>
+ <title>{fullTitle}</title>
+ <link rel="canonical" href={canonical}/>
+ <meta property="og:title" content={fullTitle}/>
+ <meta property="og:site_name" content="OpenFDE"/>
+ <meta property="og:description" content={desc}/>
+ <meta property="og:url" content={canonical}/>
+ <meta property="og:type" content={poster?'article':'website'}/>
+ <meta property="og:image" content={new URL(url('share/'+(poster||'openfde')+'.png'),Astro.site)}/>
+ <meta name="twitter:card" content="summary_large_image"/>
+</head>
+<body>
+ <header><div class="wrap bar">
+  <a href={url()} class="brand"><img src={url('logo.svg')} width="34" height="34" alt=""/>OpenFDE</a>
+  <nav id="nav">{nav.map(([path,label])=><a class:list={[{selected:active===path}]} aria-current={active===path?'page':undefined} href={url(path)}>{label}</a>)}</nav>
+  <div class="tools">
+   <button class="search" aria-label="搜索站内内容"><Search size={18}/><kbd>⌘ K</kbd></button>
+   <a class="join" href={url('about/#join')}><Github size={18} fill="currentColor"/>参与共建</a>
+   <button id="burger" aria-label="切换导航" aria-expanded="false" aria-controls="nav"><Menu/></button>
+  </div>
+ </div></header>
+ <main><slot/></main>
+ <footer><div class="wrap foot"><a class="brand" href={url()}><img src={url('logo.svg')} width="27" alt=""/>OpenFDE</a>
+ <span>© 2026 OpenFDE</span>
+ <a href={url('resources/')}>资源导航</a><a href={url('about/')}>关于项目</a>
+ {repo&&<a href={repo}>GitHub ↗</a>}
+ </div></footer>
+ <dialog aria-label="搜索"><div class="entry"><Search size={22}/><input type="search" placeholder="搜索案例、工作流、研究和工具" aria-label="搜索关键词" autofocus/><button aria-label="关闭搜索"><X size={22}/></button></div>
+ <div class="results">{results.map(([type,name,path,terms])=><a href={path} data-terms={terms}><small>{type}</small>{name}{path.startsWith('http')?<ArrowUpRight size={17}/>:<ArrowRight size={17}/>}</a>)}<p hidden>没有匹配的内容，试试「客服」或「制造业」。</p></div></dialog>
+ <script>
+ const menu=document.querySelector('#burger')!;
+ function toggleNav(state:boolean){
+  document.querySelector('nav')!.classList.toggle('open',state);
+  menu.setAttribute('aria-expanded',String(state));
+ }
+ menu.addEventListener('click',()=>toggleNav(menu.getAttribute('aria-expanded')==='false'));
+ const modal=document.querySelector('dialog')!;
+ const q=modal.querySelector('input')!;
+ const links=[...modal.querySelectorAll('a')];
+ function openSearch(){ toggleNav(false);modal.showModal();q.select(); }
+ document.querySelector('.search')!.addEventListener('click',openSearch);
+ if(!navigator.platform.includes('Mac'))document.querySelector('kbd')!.textContent='Ctrl K';
+ document.addEventListener('keydown',e=>{
+   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}
+   if(e.key==='Escape')toggleNav(false);
+ });
+ modal.querySelector('button')!.onclick=()=>modal.close();
+ modal.onclick=e=>{if(e.target===modal)modal.close()};
+ q.oninput=()=>{
+  const terms=q.value.trim().toLowerCase().split(/\s+/);
+  links.forEach(a=>{a.hidden=!terms.every(t=>(a.textContent+a.dataset.terms!).toLowerCase().includes(t))});
+  modal.querySelector('p')!.hidden=links.some(a=>!a.hidden);
+ };
+ q.onkeydown=e=>{if(e.key==='Enter') links.find(a=>!a.hidden)?.click()};
+ </script>
+</body></html>

@@ -1,0 +1,26 @@
+---
+import Layout from '../../components/Layout.astro';
+import {cases,url} from '../../data';
+import {MessagesSquare} from 'lucide-astro';
+import Share from '../../components/Share.astro';
+import {topics} from '../../community/topics.mjs';
+export function getStaticPaths(){
+ const docs=import.meta.glob('../../articles/cases/*.md',{eager:true});
+ return cases.map((item,i)=>({params:{id:item.id},props:{item,i,Content:docs['../../articles/cases/'+item.id+'.md'].Content}}));
+}
+const {item,i,Content}=Astro.props;
+const next=cases[(i+1)%cases.length];
+const topic=topics.find(t=>t.id===item.id);
+---
+<Layout title={item.title} desc={item.description} active="cases/" poster={topic?.id}>
+ <article class="prose">
+  <div class="eyebrow">Case {String(i+1).padStart(2,'0')} / {item.industry}</div><h1>{item.title}</h1>
+  <p>{item.description}</p>
+  <div class="note">案例来源　<a href={item.source} target="_blank" rel="noopener">{item.via} ↗</a><br/>文中企业信息取自公开资料，分析与练习由 OpenFDE 独立设计。</div>
+  <Content/>
+  {topic&&<div class="note"><Share item={topic}/></div>}
+  <a class="btn light" href={url('community/'+(topic?'#'+item.id:''))}><MessagesSquare size={18}/>社区话题</a>
+  <h2>继续阅读</h2>
+  <a href={url('cases/'+next.id+'/')}>{next.title} →</a>
+ </article>
+</Layout>
