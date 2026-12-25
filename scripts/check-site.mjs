@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
 import {projects} from '../src/reproduce/projects.mjs';
 import {requestFor} from '../src/reproduce/engine.mjs';
+import {ventures,interviewGuide} from '../src/ventures.mjs';
 import {workflows} from '../src/workflows.mjs';
 import {coverFor} from '../src/workflow-covers.mjs';
 import {handoff} from '../src/handoff.mjs';
@@ -37,7 +38,7 @@ try {
  const covers=workflows.map(coverFor).filter(Boolean).map(c=>c.src);
  const sites=resources.flatMap(group=>group.sites);
  const icons=sites.filter(s=>s.icon).map(s=>new URL(s.icon,s.link).href);
- const externalImages=new Set([...covers,...popular.map(w=>w.image).filter(Boolean),...showcase.map(w=>w.image),...icons]);
+ const externalImages=new Set([...ventures.map(v=>v.image).filter(Boolean),...covers,...popular.map(w=>w.image).filter(Boolean),...showcase.map(w=>w.image),...icons]);
  await page.route(url=>externalImages.has(url.href),route=>route.abort());
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
@@ -314,6 +315,34 @@ try {
  assert.match(await feed.innerText(),/哔哩哔哩/);
  await page.click('button:text-is("悬赏与外包")');
  assert.ok(await feed.count()>=2);
+ await page.goto(root+'interactive/');
+ const cards=page.locator('#studies .study-list a:visible');
+ assert.equal(await cards.count(),ventures.length);
+ await page.click('[data-evidence="收入自述"]');
+ assert.equal(await cards.count(),ventures.filter(v=>v.evidence==='收入自述').length);
+ await page.click('[data-evidence="全部"]');
+ await page.click('#studies [href$="ventures/inbox/"]');
+ await page.waitForURL(root+'ventures/inbox/');
+ await page.waitForFunction(()=>!document.querySelector('main astro-island[ssr]'));
+ await page.locator('[data-task]').click();
+ await page.getByText('指令已复制',{exact:true}).first().waitFor();
+ assert.equal(await clipboardText(),interviewGuide(ventures.find(v=>v.id==='inbox')));
+ for(const [key,n] of Object.entries({price:600,cost:100,hours:4,rate:80})){
+  await page.fill('.estimate [name='+key+']',String(n));
+ }
+ assert.match(await page.locator('.estimate output').innerText(),/剩余 180.00/);
+ await page.fill('.estimate [name=hours]','8');
+ assert.match(await page.locator('.estimate output').innerText(),/还差 140.00/);
+ await page.goto(root);
+ await page.setViewportSize({width:1360,height:900});
+ for(const [term,path] of [['一人公司','interactive/'],['小说漫剧','ventures/story/'],['客户询盘','ventures/inbox/'],['AI 写真','ventures/headshots/']]){
+  await page.locator('.examples button').filter({hasText:term}).first().click();
+  assert.equal(await page.locator('#matches a:visible').first().getAttribute('href'),prefix+path);
+  await page.press('.finder input','Escape');
+ }
+ await page.fill('.finder input','TypingMind');
+ await page.press('.finder input','Enter');
+ await page.waitForURL(root+'ventures/typingmind/');
  for(const p of projects){
   await page.goto(root+'reproduce/'+p.id+'/');
   await page.waitForFunction(()=>!document.querySelector('main astro-island[ssr]'));

@@ -25,12 +25,12 @@ const strands=Array.from({length:44},(_,i)=>i);
   </svg>
  </div>
  <div class="wrap hub">
-  <h1>把 AI 创意<span>做出来</span></h1>
-  <p>看实测结果，换上自己的素材，<br/>带走能用的成品和复现包。</p>
+  <h1>用 AI 做一门<span>小生意</span></h1>
+  <p>从个人创业到企业落地，<br/>看谁愿意付钱，第一单怎么做。</p>
   <div class="finder">
    <form role="search" action={url('community/')}>
     <Search size={22} stroke-width={1.8}/>
-    <input name="q" aria-label="搜索灵感、项目、工作流和机会" autocomplete="off" placeholder="搜索灵感、项目、工作流和机会" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="matches"/>
+    <input name="q" aria-label="搜索创业案例、AI 用法和工作流" autocomplete="off" placeholder="搜索创业案例、AI 用法和工作流" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="matches"/>
     <button aria-label="搜索"><ArrowRight size={23}/></button>
    </form>
    <div hidden id="matches" role="listbox" aria-label="匹配内容">
@@ -38,7 +38,7 @@ const strands=Array.from({length:44},(_,i)=>i);
    </div>
    <div class="no-match" hidden>没有找到匹配项。<a href={url('community/')}>去作品广场看看 →</a></div>
   </div>
-  <div class="examples"><span>试试</span>{['公众号配图','旅行纪念票','小红书','字幕转教程','小说'].map(term=><button>{term}</button>)}</div>
+  <div class="examples"><span>试试</span>{['一人公司','小说漫剧','公众号配图','AI 写真','客户询盘'].map(term=><button>{term}</button>)}</div>
  </div>
 </section>
 <script>

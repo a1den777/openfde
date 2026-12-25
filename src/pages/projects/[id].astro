@@ -21,6 +21,7 @@ const [primary,...sources]=p.links;
    </div>
   </div>
   <div class="links">
+   {p.id==='pearls'&&<a class="btn light" href={url('ventures/pearls/')}>看门店定制的试单方案 →</a>}
    <a class="btn light" href={primary[1]} target="_blank" rel="noopener">{primary[0]==='Toy 原作'?'体验原作':primary[0].includes('需登录')?'体验原作（需登录）':'原始出处 · '+primary[0]} ↗</a>
    {sources.map(([label,link])=><a href={link} target="_blank" rel="noopener">{label} ↗</a>)}
    {p.image&&<a href={p.imageSource} target="_blank" rel="noopener">配图来源 ↗</a>}

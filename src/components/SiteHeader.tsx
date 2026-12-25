@@ -13,10 +13,10 @@ type Props = {
 
 function searchLayers(results:string[][]) {
   const groups = [
-    {label:'复现库', icon:<Boxes/>, values:['复现']},
+    {label:'实践工具', icon:<Boxes/>, values:['复现']},
     {label:'作品广场', icon:<BookOpen/>, values:['灵感']},
     {label:'AI 工作流', icon:<Boxes/>, values:['方案']},
-    {label:'AI 创业', icon:<Blocks/>, values:['创作']},
+    {label:'AI 创业', icon:<Blocks/>, values:['创业','创作']},
     {label:'机会广场', icon:<Compass/>, values:['机会']},
     {label:'讨论与研究', icon:<Users/>, values:['讨论','研究']},
     {label:'资源', icon:<Compass/>, values:['资源']}

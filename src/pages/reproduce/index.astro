@@ -5,17 +5,15 @@ import {issueDraft,url} from '../../data';
 import {ArrowRight,Download,CheckCircle2} from 'lucide-astro';
 const suggest=issueDraft('[复现选题] 我想试一试','原作者与公开链接\n\n想复现哪一步\n\n希望拿到什么文件');
 ---
-<Layout title="复现库 · 100 个 AI 创意复现计划" active="reproduce/" desc="看真实模型输出，换成自己的素材，带走可打印的纪念票、可编辑的分镜和实用表格。">
+<Layout title="实践工具 · AI 工作流实测" active="reproduce/" desc="看真实模型输出，换成自己的素材，带走可打印的纪念票、可编辑的分镜和实用表格。">
  <div class="wrap library">
   <div class="opening">
-   <div><div class="eyebrow">OpenFDE / 复现库</div>
-    <h1>100 个 AI 创意复现计划</h1>
-    <p>先看实测结果，再换成自己的素材。每个项目都能下载，离线重放示例。</p>
+   <div><div class="eyebrow">OpenFDE / 实践工具</div>
+    <h1>可带走的 AI 工作流</h1>
+    <p>已实测 {library.length} 个文字处理场景。下载示例或换成自己的素材，验证交付效果。</p>
     <a href={suggest} target="_blank" rel="noopener">推荐下一个创意 ↗</a>
    </div>
-   <div class="progress"><strong>已实测 {library.length} / 100</strong>
-    <div aria-hidden="true">{Array.from({length:100},(_,i)=><i class:list={{done:i<library.length}}/>)}</div>
-   </div>
+   <a class="light btn" href={url('interactive/#studies')}>看创业案例 →</a>
   </div>
   <div class="summary"><h2>挑一个试试</h2><span>本地 DeepSeek R1 8B · 外部 API 费用 ¥0</span></div>
   <div class="grid">{library.map(({p,image,record})=>
@@ -53,11 +51,7 @@ const suggest=issueDraft('[复现选题] 我想试一试','原作者与公开链
 h1{font-size:clamp(27px,3.4vw,46px);letter-spacing:-.04em;margin:14px 0}
 p,.summary span,.credit,.meta{color:var(--muted);font-size:14px;line-height:1.8}
 .opening p{font-size:16px}
-.opening a{display:inline-block;margin-top:20px;color:var(--blue);font-size:14px;font-weight:600}
-.progress{color:var(--blue);flex:none;font-size:14px}
-.progress div{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;margin-top:14px}
-i{height:11px;width:11px;border-radius:3px;background:#d3e1fb}
-.done{background:var(--blue)}
+.opening a:not(.btn){display:inline-block;margin-top:20px;color:var(--blue);font-size:14px;font-weight:600}
 .summary{margin:38px 0 20px;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 article{border:1px solid #dfe6f4;box-shadow:0 5px 20px #23428608;border-radius:20px;padding:clamp(17px,2vw,30px);display:flex;flex-direction:column}
@@ -72,6 +66,5 @@ h3{font-size:22px;margin:16px 0 6px;letter-spacing:-.02em}
 .credit:hover,h3 a:hover,.start a:last-child:hover{color:var(--blue)}
 .start{margin-top:18px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap}
 .start .btn{padding:10px 18px;font-size:14px}
-@media(max-width:900px){.progress div{gap:3px}i{width:7px;height:7px}}
 @media(max-width:760px){.opening{align-items:start;flex-direction:column;gap:20px}.grid{grid-template-columns:1fr}.opening p{font-size:14px}.meta{flex-wrap:wrap}.start .btn{padding:9px 11px}.start a{gap:4px}.summary{margin:26px 0 14px}.summary span{font-size:12px}h3{font-size:19px}}
 </style>

@@ -1,0 +1,106 @@
+---
+import Layout from '../../components/Layout.astro';
+import TaskButton,{TaskNotifications} from '../../components/TaskButton';
+import {url,issueDraft} from '../../data';
+import {ventures,interviewGuide} from '../../ventures.mjs';
+import {ArrowLeft,ArrowRight} from 'lucide-astro';
+export function getStaticPaths(){
+ return ventures.map((item,i)=>({params:{id:item.id},props:{item,next:ventures[(i+1)%ventures.length]}}));
+}
+const {item:v,next}=Astro.props;
+const parts=[['谁会付钱',v.buyer],['AI 能帮哪一步',v.ai],['投入和报价',v.cost],['第一位客户从哪来',v.channel],['为什么还会找你',v.edge]];
+const submit=issueDraft('[创业实践] '+v.topic,'参考案例 · '+v.name+'\n\n我的假设和服务对象\n\n试了什么、付出了多少时间和成本\n\n实际反馈或订单（可公开的证据）\n\n遇到的问题与下一步');
+---
+<Layout active="interactive/" title={v.title} desc={v.teaser} cover={v.image}>
+ <article class="wrap case-study">
+  <a class="return" href={url('interactive/#studies')}><ArrowLeft size={15}/> AI 创业案例　/　{v.topic}</a>
+  <h1>{v.title}</h1>
+  <p class="dek">{v.teaser}</p>
+  <div class="split">
+   <div>
+    <section class="proof">
+     <div class="proof-header"><span>{v.evidence}</span><strong>{v.name} · {v.author}</strong></div>
+     <p>{v.facts}</p>
+     <p class="limit">{v.limit}</p>
+     <div class="links">{v.sources.map(([label,link])=><a href={link} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}</div>
+    </section>
+    <section class="analysis">
+     <h2>在国内怎么试</h2>
+     <p>以下是 OpenFDE 的分析与建议，尚未验证成交。</p>
+     <dl>{parts.map(([q,a])=><div><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+    </section>
+   </div>
+   <aside>
+    <section class="try">
+     <h2>先做一次小试验</h2>
+     <p>{v.pilot}</p>
+     <h3>怎么判断值不值得继续</h3><p>{v.metric}</p>
+     <div class="tool"><a href={url(v.tool[1])}>{v.tool[0]} →</a></div>
+     <details>
+      <summary>查看客户访谈指令</summary>
+      <pre>{interviewGuide(v)}</pre>
+     </details>
+     <div class="links"><TaskButton client:load task={interviewGuide(v)} filename={'OpenFDE-'+v.id+'.md'}/><a href={submit} target="_blank" rel="noopener">分享试验结果 ↗</a></div>
+    </section>
+    <section class="estimate">
+     <h2>算一笔试单成本</h2>
+     <p>填自己的预估值，看看报价能否覆盖时间和支出。</p>
+     <form onsubmit="return false">
+      {['单笔报价（元）','直接支出（元）','总工时（小时）','期望时薪（元）'].map((label,i)=>
+       <label>{label}<input type="number" step="any" min="0" required inputmode="decimal" name={['price','cost','hours','rate'][i]} placeholder="待填"/></label>)}
+     </form>
+     <output aria-live="polite">请填完四项，零支出请填 0。</output>
+     <small>剩余金额 = 报价 − 直接支出 − 工时 × 时薪。请将获客、返工和售后计入成本。仅在本页计算。</small>
+    </section>
+   </aside>
+  </div>
+  <div class="more-study"><a href={url('interactive/#studies')}>全部案例</a><a href={url('ventures/'+next.id+'/')}>下一篇 · {next.title}<ArrowRight size={16}/></a></div>
+ </article>
+ <TaskNotifications client:load/>
+</Layout>
+<script>
+ const form=document.querySelector<HTMLFormElement>('.estimate form')!;
+ const result=document.querySelector<HTMLOutputElement>('.estimate output')!;
+ form.oninput=()=>{
+  const [price,cost,hours,rate]=Array.from(form.querySelectorAll('input'),i=>i.valueAsNumber);
+  const balance=price-cost-hours*rate;
+  if(!form.checkValidity()||!Number.isFinite(balance)){
+   result.value='请填完四项，金额和工时不能为负数。';return;
+  }
+  result.value='每单'+(balance<0?'还差 ':'剩余 ')+Math.abs(balance).toFixed(2)+' 元';
+ };
+</script>
+<style>
+.case-study{max-width:1100px;padding:30px 0 64px}
+.return,.links,.proof-header,.more-study,.more-study a{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+a{color:var(--blue);font-weight:550;font-size:14px;line-height:1.6}
+h1{font-size:clamp(27px,3vw,41px);letter-spacing:-.035em;margin:22px 0 8px;line-height:1.35}
+p,dd{line-height:1.85;font-size:16px;color:#344360;margin-top:10px}
+.dek{color:var(--muted);font-size:17px}
+.split{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:36px;margin:28px 0}
+.proof,.try,.estimate{border:1px solid #dce6f7;border-radius:18px;padding:24px;overflow-wrap:anywhere}
+.proof{background:linear-gradient(115deg,#f8fbff,#edf4ff)}
+.proof-header{margin-bottom:14px}
+.proof-header span{background:#235af1;color:white;font-size:12px;padding:5px 10px;border-radius:7px}
+.limit{border-left:3px solid #b8cef7;padding-left:12px;font-size:14px;color:var(--muted)}
+.links{margin-top:18px;gap:10px 18px}
+.analysis{margin:32px 0 0}
+h2{font-size:22px}h3{font-size:16px;margin-top:20px}
+.analysis p,.estimate p{font-size:14px;color:var(--muted)}
+dl div{padding:17px 0;border-top:1px solid var(--line)}
+dt{font-size:17px;font-weight:650}
+dd{margin:6px 0 0}.try p{font-size:15px}
+.try{box-shadow:0 5px 18px #193f7d0a}
+.tool{margin:18px 0;padding-bottom:16px;border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-size:14px;font-weight:600}
+pre{white-space:pre-wrap;background:#f6f9ff;padding:12px;border-radius:10px;font-size:13px;line-height:1.75}
+.estimate{margin-top:18px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;margin:16px 0}
+label{font-size:13px}
+input{border:1px solid #ccd9ec;width:100%;display:block;padding:10px;margin-top:6px;border-radius:8px;background:#fbfcff;font-size:16px}
+output,small{display:block;line-height:1.75}
+output{font-weight:600;color:var(--blue);font-size:15px}
+small{font-size:12px;color:var(--muted);margin-top:8px}
+.more-study{justify-content:space-between;border-top:1px solid var(--line);padding-top:24px}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr);gap:0}.proof,.try,.estimate{padding:18px}.case-study{padding-top:18px}p,dd,.dek{font-size:15px}h2{font-size:20px}}
+</style>

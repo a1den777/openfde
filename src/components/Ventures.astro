@@ -1,0 +1,67 @@
+---
+import {ventures} from '../ventures.mjs';
+import {url} from '../data';
+import ProjectImage from './ProjectImage.astro';
+import {ArrowRight} from 'lucide-astro';
+const {compact=false}=Astro.props;
+const visible=compact?ventures.slice(0,3):ventures;
+const evidence=[...new Set(ventures.map(v=>v.evidence))];
+---
+<section id="studies" class:list={['studies',{featured:compact}]}>
+ <div class="study-head">
+  <h2>{compact?'AI 创业案例研究与实践':'按证据看案例'}</h2>
+  {compact?<a href={url('interactive/')}>全部 {ventures.length} 篇 <ArrowRight size={16}/></a>:
+   <a href={url('research/')}>FDE 职业观察 <ArrowRight size={16}/></a>}
+ </div>
+ {!compact&&<div class="study-options" role="group" aria-label="按证据筛选">
+  {['全部',...evidence].map((name,i)=><button data-evidence={name} aria-pressed={i===0}>{name} <small>{i===0?ventures.length:ventures.filter(v=>v.evidence===name).length}</small></button>)}
+ </div>}
+ <div class="study-list">
+  {visible.map(v=><a href={url('ventures/'+v.id+'/')} data-kind={v.evidence}>
+   {compact&&<ProjectImage item={v}/>}
+   <div class="body">
+    <div class="label"><strong>{v.topic}</strong><span>{v.evidence}</span></div>
+    <h3>{v.title}</h3><p>{v.teaser}</p>
+    <div class="byline">{v.name} · {v.author}<ArrowRight size={16}/></div>
+   </div>
+  </a>)}
+ </div>
+</section>
+<script>
+ const filters=document.querySelectorAll<HTMLButtonElement>('.study-options button');
+ filters.forEach(button=>button.onclick=()=>{
+  filters.forEach(b=>b.setAttribute('aria-pressed',String(button===b)));
+  document.querySelectorAll<HTMLElement>('.study-list [data-kind]').forEach(card=>{
+   card.hidden=button.dataset.evidence!=='全部'&&card.dataset.kind!==button.dataset.evidence;
+  });
+ });
+</script>
+<style>
+.studies{margin:32px 0 46px}
+.featured{margin-top:0}
+.study-head,.study-head a,.label,.byline,.study-options{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.study-head,.label,.byline{justify-content:space-between}
+.study-head{margin-bottom:18px}
+.study-head a,.label strong{color:var(--blue);font-size:14px;font-weight:600}
+h2{font-size:24px;letter-spacing:-.035em}
+.study-options{margin-bottom:18px;gap:8px}
+.study-options button{padding:8px 14px;border:1px solid var(--line);border-radius:20px;font-size:14px;color:#43516d}
+.study-options button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
+.study-options small{opacity:.8;margin-left:3px}
+.study-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.study-list a,.body{display:flex;flex-direction:column;min-width:0}
+.study-list a{background:#fff;box-shadow:0 5px 16px #263e7708;border:1px solid #dfe7f6;border-radius:18px;overflow:hidden}
+.study-list a:hover{border-color:#a9c4ff;box-shadow:0 10px 28px #21499912;transform:translateY(-2px)}
+.study-list a:hover h3,.study-list a:hover .byline{color:var(--blue)}
+.study-list :global(img.project-image){width:100%;height:auto;aspect-ratio:2.05;object-fit:cover;object-position:center;border-radius:0}
+.body{padding:21px;flex:1}
+.label strong{font-size:13px}
+.label span{font-size:12px;background:#edf3ff;color:#2a539c;border-radius:6px;padding:4px 9px}
+[data-kind="收入自述"] span{color:#13604b;background:#e6f7f0}
+[data-kind="公开报价"] span{color:#87451c;background:#fff1de}
+h3{font-size:20px;line-height:1.45;letter-spacing:-.025em;margin:14px 0 8px;text-wrap:pretty}
+p{color:var(--muted);font-size:14px;line-height:1.8;margin-bottom:20px;flex:1}
+.byline{border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:920px){.study-list{grid-template-columns:repeat(2,minmax(0,1fr))}.featured .study-list{grid-template-columns:repeat(3,minmax(0,1fr))}.body{padding:16px}h3{font-size:18px}}
+@media(max-width:720px){.study-list,.featured .study-list{grid-template-columns:1fr;gap:14px}.study-options button{font-size:13px;padding:7px 11px}h2{font-size:20px}.study-head a{font-size:13px;gap:4px}.studies{margin-bottom:30px}.study-head{margin-bottom:12px}.body{padding:18px}}
+</style>

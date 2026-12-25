@@ -1,4 +1,5 @@
 ---
+import {ventures} from '../../../ventures.mjs';
 import Layout from '../../../components/Layout.astro';
 import Replay from '../../../components/Replay';
 import {library} from '../../../reproduce/library';
@@ -8,12 +9,13 @@ export function getStaticPaths(){
  return library.map(item=>({params:{id:item.p.id},props:item}));
 }
 const {p,record,note,image,originPath}=Astro.props;
+const related=ventures.find(v=>v.tool[1]==='reproduce/'+p.id+'/');
 const share=issueDraft('[我的版本] '+p.title,'复现项目 #'+p.number+'\n\n我的改法和公开作品链接\n\n模型与耗时\n\n结果和踩坑记录');
 const feedback=issueDraft('[复现问题] '+p.title,'复现步骤\n\n使用的模型与版本\n\n预期和实际结果\n\n可公开的最小样本');
 ---
 <Layout title={p.title} active="reproduce/" desc={p.summary} cover={image}>
  <article class="wrap detail">
-  <a class="return" href={url('reproduce/')}><ArrowLeft size={15}/>复现库　/　#{p.number}　AI × {p.topic}　·　{p.level}</a>
+  <a class="return" href={url('reproduce/')}><ArrowLeft size={15}/>实践工具　/　#{p.number}　AI × {p.topic}　·　{p.level}</a>
   <div class="heading">
    <div><h1>{p.title}</h1><p>{p.summary}</p></div>
    <a class="btn" href={url('reproduce/'+p.id+'/kit.zip')} download={'openfde-'+p.id+'.zip'}><Download size={17}/>下载复现包</a>
@@ -36,6 +38,7 @@ const feedback=issueDraft('[复现问题] '+p.title,'复现步骤\n\n使用的�
    </section>
   </div>
   <section class="offline">
+   {related&&<p style="margin-bottom:24px"><a href={url('ventures/'+related.id+'/')}>创业实践 · {related.title} →</a></p>}
    <h2>离线重放</h2>
    <p>解压复现包，直接打开成品，或在解压目录用 Node.js 22 执行 <code>node run.mjs --example</code> 从原始 JSON 重新生成。换素材跑本地模型的步骤见包内 README。</p>
    <div><a href={share} target="_blank" rel="noopener">提交我的版本 ↗</a><a href={feedback} target="_blank" rel="noopener">反馈复现问题 ↗</a></div>

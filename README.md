@@ -1,10 +1,16 @@
 # OpenFDE
 
-[访问网站](https://a1den777.github.io/openfde/) · [复现库](src/pages/reproduce/index.astro) · [作品广场](https://a1den777.github.io/openfde/community/) · [AI 创业](https://a1den777.github.io/openfde/interactive/) · [机会广场](https://a1den777.github.io/openfde/opportunities/) · [AI 工作流](https://a1den777.github.io/openfde/workflows/)
+[访问网站](https://a1den777.github.io/openfde/) · [实践工具](https://a1den777.github.io/openfde/reproduce/) · [作品广场](https://a1den777.github.io/openfde/community/) · [AI 创业](https://a1den777.github.io/openfde/interactive/) · [机会广场](https://a1den777.github.io/openfde/opportunities/) · [AI 工作流](https://a1den777.github.io/openfde/workflows/)
 
-OpenFDE 是一个开源的 AI 创意复现平台。看真实模型输出，换成自己的素材，带走能用的文件。
+OpenFDE 是研究个人 AI 创业和业务落地的开放社区。我们从谁愿意付钱、如何获客和服务交付需要多少成本出发，区分原作者公开的资料与国内可尝试的做法。
 
-## 100 个 AI 创意复现计划
+## AI 创业案例研究与实践
+
+[创业案例库](src/ventures.mjs) 覆盖一人公司、互动创作、AI 漫剧、家庭回忆录、独立产品出海、AI 写真、数字商品和企业询盘。每篇提供公开出处、证据边界、试单建议和访谈指令。报价不代表销量，作者自述未经独立审计，实践工具的实测也不代表客户付费。
+
+补充案例时请保留原作者与一手来源，将公开信息写入 facts，局限写入 limit。其余栏目用于分析和试验设计。欢迎通过 GitHub Issues 投稿真实尝试和失败经验。
+
+## 实践工具
 
 第一批有旅行纪念票、小说六格分镜、字幕转教程、询盘分流和周报时间轴。每个项目说明借鉴的原作、测试范围和生成偏差。使用自编样例，实测的是文字处理环节。浏览器不会自动向模型发送素材。
 
