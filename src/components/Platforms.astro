@@ -1,0 +1,55 @@
+---
+import {ArrowUpRight,ArrowRight,Clapperboard,PanelsTopLeft,TvMinimalPlay} from 'lucide-astro';
+import {platforms} from '../interactive';
+import {url} from '../data';
+const {compact=false}=Astro.props;
+const icons={douyin:Clapperboard,xiaohongshu:PanelsTopLeft,bilibili:TvMinimalPlay};
+---
+<div class:list={['platforms',{compact}]}>
+ {platforms.map(p=>{
+   const Icon=icons[p.id];
+   const Heading=compact?'a':'div';
+   return <article id={compact?undefined:p.id} class={p.id}>
+    <Heading class="platform-name" href={compact?url('interactive/#'+p.id):undefined}>
+     <span><Icon size={22}/></span>
+     <div><h3>{p.name}</h3><small>{p.tags}</small></div>
+     {compact&&<ArrowRight size={17}/>}
+    </Heading>
+    {!compact&&<>
+     <p>{p.intro}</p>
+     <a class="example" href={p.example[2]} target="_blank" rel="noopener">
+       <small>{p.example[1]}</small>
+       <strong>{p.example[0]} <ArrowUpRight size={16}/></strong>
+     </a>
+     <div class="links">{p.links.map(([name,href])=><a target="_blank" rel="noopener" href={href}>{name}<ArrowUpRight size={13}/></a>)}</div>
+    </>}
+   </article>
+ })}
+</div>
+<style>
+.platforms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.douyin{--accent:#12484a;--soft:#e0f8f4}
+.xiaohongshu{--accent:#bf2543;--soft:#ffedf2}
+.bilibili{--accent:#046690;--soft:#dff5ff}
+article{display:flex;flex-direction:column;min-width:0;border-radius:18px;padding:22px;border:1px solid var(--line);box-shadow:0 4px 14px #203c7c06;background:linear-gradient(150deg,color-mix(in srgb,var(--soft) 54%,white),white 52%)}
+article:target{outline:2px solid var(--blue);outline-offset:2px}
+.platform-name,.platform-name span,.links,.links a,strong{display:flex;align-items:center}
+.platform-name{gap:13px}
+.platform-name span{flex:none;background:var(--soft);width:46px;height:46px;border-radius:14px;justify-content:center;color:var(--accent)}
+.platform-name>svg{margin-left:auto;color:var(--accent)}
+h3{font-size:19px;letter-spacing:-.5px}
+small{display:block;font-size:13px;color:var(--muted);margin-top:5px}
+p{font-size:14px;line-height:1.75;margin:17px 0;color:#40526b}
+.example{margin-top:auto;background:#f6f8fc;border-radius:12px;padding:13px 15px}
+.example small{font-size:12px;margin:0 0 6px}
+strong{font-weight:600;font-size:15px;justify-content:space-between}
+.links{flex-wrap:wrap;gap:7px 16px;padding-top:16px}
+.links a{color:var(--blue);font-size:13px;gap:3px;min-height:26px}
+.links a:hover{text-decoration:underline}
+.example:hover,.compact a:hover{color:var(--blue)}
+.compact article{padding:0;transition:box-shadow .2s}
+.compact article:hover{box-shadow:0 6px 18px #15397511;border-color:#c7d5f1}
+.compact a{padding:22px;border-radius:inherit}
+@media(max-width:1050px){.platforms{gap:12px}article,.compact a{padding:16px}.platform-name{gap:9px}h3{font-size:17px}.links{column-gap:10px}}
+@media(max-width:880px){.platforms{grid-template-columns:1fr}article{padding:20px}.compact a{padding:14px 18px}}
+</style>

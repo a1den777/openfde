@@ -1,0 +1,7 @@
+---
+import TaskButton from './TaskButton';
+import {handoff} from '../handoff.mjs';
+import {url} from '../data';
+const {item,detail=false}=Astro.props;
+---
+<TaskButton client:load task={handoff(item)} download={detail?url('workflows/'+item.id+'/task.md'):undefined} filename={'OpenFDE-'+item.id+'.md'}/>

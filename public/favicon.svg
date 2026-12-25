@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>OpenFDE</title>
+  <style>
+    path { fill: #0b0c0e }
+    @media (prefers-color-scheme: dark) { path { fill: #fff } }
+  </style>
+  <path d="M4 6H42L30 18H16V24H4Z
+           M4 30H26V22L44 36 26 50V42H16V58H4Z
+           M36 18L48 6 60 18V46L48 58H26L54 36 36 22Z"/>
+</svg>

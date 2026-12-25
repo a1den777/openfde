@@ -1,0 +1,78 @@
+---
+import {platforms,materials,brief} from '../interactive';
+import {ArrowRight,Copy} from 'lucide-astro';
+import {url} from '../data';
+---
+<div class="board">
+ <div class="choices" aria-label="选择素材" role="group">
+  {materials.map((m,i)=><button id={m.id} aria-controls={'ideas-'+m.id} aria-pressed={i===0?'true':'false'}>{m.name}</button>)}
+ </div>
+ {materials.map((m,i)=><div id={'ideas-'+m.id} hidden={i!==0}>
+  <div class="ideas-grid">
+   {platforms.map(p=><article>
+    <a class="platform" href={'#'+p.id}>{p.name}</a>
+    <h3>{m.ideas[p.id][0]}</h3>
+    <p>{m.ideas[p.id][1]}</p>
+    <button class="take" data-brief={brief(m,p)}><Copy size={15}/><span aria-live="polite">复制 AI 指令</span></button>
+    <textarea readonly hidden aria-label="手动复制指令" rows="5"></textarea>
+   </article>)}
+  </div>
+  <a class="related" href={url(m.path)}>{m.more}<ArrowRight size={15}/></a>
+ </div>)}
+</div>
+<script>
+ const choices=Array.from(document.querySelectorAll<HTMLButtonElement>('.board .choices button'));
+ function choose(target:HTMLButtonElement){
+   for(const button of choices){
+     button.setAttribute('aria-pressed',String(button===target));
+     document.getElementById(button.getAttribute('aria-controls')!)!.hidden=button!==target;
+   }
+ }
+ for(const button of choices)button.onclick=()=>{
+   choose(button);
+   history.replaceState(null,'','#'+button.id);
+ };
+ function fromHash(){
+   const target=choices.find(button=>'#'+button.id===location.hash);
+   if(target)choose(target);
+ }
+ fromHash();
+ window.addEventListener('hashchange',fromHash);
+ document.querySelectorAll<HTMLButtonElement>('.take').forEach(button=>{
+   const text=button.dataset.brief!;
+   const manual=button.parentElement!.querySelector('textarea')!;
+   const label=button.querySelector('span')!;
+   let timer:number;
+   button.onclick=async()=>{
+     clearTimeout(timer);
+     try{
+       await navigator.clipboard.writeText(text);
+       manual.hidden=true;
+       label.textContent='已复制，粘贴给 AI';
+       timer=window.setTimeout(()=>label.textContent='复制 AI 指令',2300);
+     }catch{
+       manual.hidden=false;
+       manual.value=text;
+       manual.select();
+       label.textContent='请手动复制';
+     }
+   };
+ });
+</script>
+<style>
+.board{background:linear-gradient(122deg,#f2f6ff,#edf6ff);border-radius:20px;border:1px solid #dde7fa;padding:20px}
+.choices,.take,.related{display:flex;align-items:center;gap:8px}
+.choices button{padding:9px 16px;font-size:14px;color:#465674;border:1px solid transparent;border-radius:21px;scroll-margin-top:100px}
+.choices button[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:0 3px 8px #235af125}
+.choices button:hover:not([aria-pressed=true]){border-color:#c2d3f9}
+.ideas-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:17px 0}
+article{display:flex;align-items:flex-start;flex-direction:column;padding:21px;border-radius:14px;border:1px solid #dfe7f6;background:white}
+.platform,.related,.take{font-size:13px;color:var(--blue);font-weight:550}
+.platform:hover,.related:hover,.take:hover{text-decoration:underline}
+h3{font-size:18px;letter-spacing:-.4px;margin-top:10px}
+p{font-size:14px;line-height:1.75;color:#485670;margin:9px 0 18px}
+.take{margin-top:auto;min-height:32px}
+.related{width:fit-content;margin-left:auto}
+textarea{display:block;margin-top:10px;max-width:100%;width:100%;font:inherit;font-size:14px}
+@media(max-width:880px){.ideas-grid{grid-template-columns:1fr;gap:10px}article{padding:16px}p{margin-bottom:10px}.board{padding:12px}.choices{gap:3px}.choices button{flex:1;padding:9px 0;font-size:13px}}
+</style>

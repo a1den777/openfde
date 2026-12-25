@@ -1,0 +1,63 @@
+---
+import Layout from '../../../components/Layout.astro';
+import Replay from '../../../components/Replay';
+import {library} from '../../../reproduce/library';
+import {issueDraft,url} from '../../../data';
+import {Download,ArrowLeft} from 'lucide-astro';
+export function getStaticPaths(){
+ return library.map(item=>({params:{id:item.p.id},props:item}));
+}
+const {p,record,note,image,originPath}=Astro.props;
+const share=issueDraft('[我的版本] '+p.title,'复现项目 #'+p.number+'\n\n我的改法和公开作品链接\n\n模型与耗时\n\n结果和踩坑记录');
+const feedback=issueDraft('[复现问题] '+p.title,'复现步骤\n\n使用的模型与版本\n\n预期和实际结果\n\n可公开的最小样本');
+---
+<Layout title={p.title} active="reproduce/" desc={p.summary} cover={image}>
+ <article class="wrap detail">
+  <a class="return" href={url('reproduce/')}><ArrowLeft size={15}/>复现库　/　#{p.number}　AI × {p.topic}　·　{p.level}</a>
+  <div class="heading">
+   <div><h1>{p.title}</h1><p>{p.summary}</p></div>
+   <a class="btn" href={url('reproduce/'+p.id+'/kit.zip')} download={'openfde-'+p.id+'.zip'}><Download size={17}/>下载复现包</a>
+  </div>
+  <div class="facts"><strong>● 文本环节已实测</strong><span>DeepSeek R1 8B</span><span>单次 {record.seconds.toFixed(1)} 秒</span><span>外部 API ¥0</span></div>
+  <Replay client:load p={p} answer={record.answer}/>
+  <div class="notes">
+   <section>
+    <h2>这次跑得怎么样</h2>
+    <p>{note}</p><p>{p.check}</p>
+    <details><summary>查看模型记录与原始 JSON</summary>
+     <p>自编样例 · {record.ranAt.slice(0,10)} · Ollama {record.engine} · {record.model}。请求耗时 {record.seconds.toFixed(2)} 秒，含加载 {record.loadSeconds.toFixed(2)} 秒。输入 {record.inputTokens}、输出 {record.outputTokens} tokens。单次记录，不含硬件和电费。</p>
+     <pre>{JSON.stringify(JSON.parse(record.answer),null,2)}</pre>
+    </details>
+   </section>
+   <section>
+    <h2>借鉴了原作的哪一步</h2>
+    <p>{p.scope}</p><p>{p.tip}</p>
+    <p><a href={p.link} target="_blank" rel="noopener">{p.author} · {p.source} ↗</a>　<a href={url(originPath)}>站内介绍 →</a></p>
+   </section>
+  </div>
+  <section class="offline">
+   <h2>离线重放</h2>
+   <p>解压复现包，直接打开成品，或在解压目录用 Node.js 22 执行 <code>node run.mjs --example</code> 从原始 JSON 重新生成。换素材跑本地模型的步骤见包内 README。</p>
+   <div><a href={share} target="_blank" rel="noopener">提交我的版本 ↗</a><a href={feedback} target="_blank" rel="noopener">反馈复现问题 ↗</a></div>
+   <small>在 GitHub 打开草稿，由你确认后公开提交。请勿附上私人材料。</small>
+  </section>
+ </article>
+</Layout>
+<style>
+.detail{padding:30px 0 68px}
+.return,.heading,.facts,.offline div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.return,.notes a,.offline a,summary{font-size:14px;color:var(--blue);cursor:pointer;font-weight:550}
+.heading{justify-content:space-between;margin:20px 0 16px}
+h1{font-size:clamp(26px,3vw,39px);letter-spacing:-.04em}
+p,small{color:var(--muted);line-height:1.85;font-size:15px;margin-top:10px;overflow-wrap:anywhere}
+.facts{margin-bottom:26px;color:var(--muted);font-size:13px;gap:10px 20px}
+.facts strong{color:#097359}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;margin:34px 0}
+h2{font-size:20px}
+details,.offline div{margin-top:14px}
+pre{padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fc;border-radius:12px;font-size:13px;line-height:1.8}
+.offline{border-top:1px solid var(--line);padding-top:24px}
+small{display:block;font-size:12px}
+code{color:#1847b7;background:#edf3ff;padding:2px 5px}
+@media(max-width:850px){.notes{grid-template-columns:minmax(0,1fr);gap:20px}.detail{padding-top:18px}.heading .btn{padding:10px 16px;font-size:14px}}
+</style>

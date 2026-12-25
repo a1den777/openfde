@@ -1,0 +1,62 @@
+---
+import Layout from '../../components/Layout.astro';
+import TaskButton,{TaskNotifications} from '../../components/TaskButton';
+import ProjectImage from '../../components/ProjectImage.astro';
+import {projects} from '../../projects';
+import {url} from '../../data';
+export function getStaticPaths(){
+ return projects.map(item=>({params:{id:item.id},props:{item}}));
+}
+const {item:p}=Astro.props;
+const [primary,...sources]=p.links;
+---
+<Layout title={p.title+' · 项目拆解'} active="interactive/" desc={p.need+'。查看作品出处、变现依据和原创原型任务书。'} cover={p.image}>
+ <article class="wrap project">
+  <a href={url('interactive/#popular')}>← AI 创业 / 热门项目</a>
+  <div class="project-info">
+   <ProjectImage item={p}/>
+   <div><small>{p.platform}　·　{p.category}</small>
+    <h1>{p.title}</h1>
+    <p>@{p.author}　·　{p.heat}　·　{p.date}</p>
+   </div>
+  </div>
+  <div class="links">
+   <a class="btn light" href={primary[1]} target="_blank" rel="noopener">{primary[0]==='Toy 原作'?'体验原作':primary[0].includes('需登录')?'体验原作（需登录）':'原始出处 · '+primary[0]} ↗</a>
+   {sources.map(([label,link])=><a href={link} target="_blank" rel="noopener">{label} ↗</a>)}
+   {p.image&&<a href={p.imageSource} target="_blank" rel="noopener">配图来源 ↗</a>}
+  </div>
+  <section class="proof"><h2>{p.proof}{p.award&&' · '+p.award}</h2><p>{p.note}</p>
+   <small>热度为公开记录。变现建议仅供验证，不代表作者收入。</small>
+  </section>
+  <section class="plan">
+   <div class="title"><h2>一个人可以怎么做</h2><span>原型难度 · {p.level}</span></div>
+   <p>以下为 OpenFDE 的原创方案，技术选型与难度由编辑估计。</p>
+   <h3>用户需求</h3><p>{p.need}。</p>
+   <h3>第一版做什么</h3><p>{p.prototype}。</p>
+   <h3>可复用的开源项目</h3><p>用 <a href={p.kit.href} target="_blank" rel="noopener">{p.kit.name} ↗</a> {p.kit.use}。</p>
+   <h3>怎么验证</h3><p>{p.test} <a href={url('interactive/#'+(p.platform==='B 站 Toy'?'bilibili':'xiaohongshu'))}>查看分发渠道 →</a></p>
+  </section>
+  <section class="panel">
+   <div class="title"><h2>原型任务书</h2><TaskButton client:load task={p.task} filename={p.id+'.md'}/></div>
+   <details><summary>预览完整 AI 指令</summary><pre>{p.task}</pre></details>
+  </section>
+ </article>
+ <TaskNotifications client:load/>
+</Layout>
+<style>
+.project{max-width:840px;padding:38px 0 78px;overflow-wrap:anywhere}
+.project-info,.links,.title{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.project-info{margin:30px 0 22px;--poster-size:124px;flex-wrap:nowrap;gap:26px}
+.title{justify-content:space-between;gap:10px}
+h1{font-size:clamp(26px,3vw,38px);letter-spacing:-1px;line-height:1.35;margin:7px 0}
+h2{font-size:22px}h3{font-size:16px;margin-top:22px}
+p{font-size:16px;line-height:1.85;color:#43546e;margin-top:5px}
+small,span,.project-info p{font-size:14px;color:var(--muted);line-height:1.7}
+a,summary{font-size:15px;color:var(--blue);cursor:pointer}a:hover{text-decoration:underline}
+.btn{padding:9px 16px;border-radius:24px}
+section{margin-top:30px}.panel,.proof{border-radius:17px;background:#f2f6ff;padding:24px}
+.proof h2{font-size:16px;color:#2357bf}.proof small{display:block;margin-top:9px;font-size:13px}
+span{padding:5px 12px;border-radius:22px;background:#f2f5fa}
+details{margin-top:14px}pre{white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.75;margin-top:16px}
+@media(max-width:630px){.project-info{--poster-size:80px;gap:13px;align-items:flex-start}.project-info p,small{font-size:12px}.links{gap:12px}.panel,.proof{padding:17px}.project{padding-top:22px}p{font-size:15px}h2{font-size:19px}}
+</style>

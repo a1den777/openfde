@@ -1,0 +1,14 @@
+---
+const {item}=Astro.props;
+---
+{item.image&&<img class="project-image" data-glass-skip src={item.image} alt={item.title+' · 来源配图'} referrerpolicy="no-referrer" loading="lazy"/>}
+<script>
+ document.querySelectorAll<HTMLImageElement>('.project-image').forEach(img=>{
+  const hide=()=>img.hidden=true;
+  img.addEventListener('error',hide,{once:true});
+  if(img.complete&&!img.naturalWidth)hide();
+ });
+</script>
+<style>
+.project-image{width:var(--poster-size,100px);height:var(--poster-size,100px);background:#f5f8fc;border-radius:12px;object-fit:contain;flex:none}
+</style>

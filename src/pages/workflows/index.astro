@@ -1,97 +1,115 @@
 ---
 import Layout from '../../components/Layout.astro';
-import Flow from '../../components/Flow.astro';
+import SolutionCard from '../../components/SolutionCard.astro';
+import {sourceType} from '../../solutions.mjs';
+import {TaskNotifications} from '../../components/TaskButton';
 import {workflows} from '../../workflows.mjs';
 import {url} from '../../data';
-import {ArrowRight,ArrowUpRight,Workflow,Box,Users,Search,Download} from 'lucide-astro';
-const views=[['flows','工作流',Workflow],['tools','工具',Box],['people','创作者',Users]];
+import WorkflowLibrary from '../../components/WorkflowLibrary';
+import {Workflow,BookOpen,Images,Scissors,BriefcaseBusiness,Library} from 'lucide-astro';
+const icons={'小说创作':BookOpen,'图文发布':Images,'内容再创作':Scissors,'业务自动化':BriefcaseBusiness,'知识整理':Library};
+const groups=[...new Set(workflows.map(w=>w.category))].map(name=>({
+ name,Icon:icons[name]||Workflow,items:workflows.filter(w=>w.category===name)
+}));
 ---
-<Layout title="AI 工作流" active="workflows/" desc="给一人公司（OPC）和独立创作者的 AI 工作流。用旧文章、录播、会议和邮件，做出可以复用的内容与交付物。">
+<Layout title="AI 工作流" active="interactive/" desc="给一人公司（OPC）和独立创作者的 AI 工作流。用旧文章、录播、会议和邮件，做出可以复用的内容与交付物。">
 <div class="wrap page library">
- <div class="eyebrow">AI Workflows</div>
- <h1>AI 工作流</h1>
- <p class="subtitle">一人公司（OPC）和独立创作者如何把旧稿、录播和客户往来变成新的工作成果？</p>
- <div class="toolbar">
-  <div class="modes">{views.map(([key,label,Icon],i)=><button data-mode={key} aria-pressed={i===0?'true':'false'}><Icon size={17}/>{label}</button>)}</div>
-  <label><Search size={17}/><input type="search" aria-label="查找工作流" placeholder="搜工具、作者或素材"/></label>
- </div>
- <div class="filters">{['全部',...new Set(workflows.map(f=>f.category))].map((c,i)=><button aria-pressed={i===0?'true':'false'} data-group={i?c:''}>{c}</button>)}</div>
- <div class="cards" id="collection" data-view="flows">
- {workflows.map(w=>
-   <article class="card" data-category={w.category} data-entry={[w.category,w.role,w.tool,w.author,w.account,w.title,...w.chain,w.about,w.reference].join(' ').toLowerCase()} style={'--accent:'+w.color}>
-    <a href={url('workflows/'+w.id+'/')} class="entry-link">
-     <div class="only-flow"><Flow item={w}/></div>
-     <div class="copy">
-      <div class="byline"><b>{w.category}</b><span>{w.role}</span></div>
-      <h2 class="only-flow">{w.title}</h2>
-      <h2 class="only-tool">{w.tool}</h2>
-      <h2 class="only-person">{w.author} <small>{w.account}</small></h2>
-      <p class="only-flow">{w.about}</p>
-      <p class="other">{w.reference}</p>
+ <a href={url('interactive/')} class="eyebrow">← AI 创业</a>
+ <WorkflowLibrary client:load formats={[...new Set(workflows.map(sourceType))]} groups={groups.map(g=>({name:g.name,count:g.items.length}))} pack={url('workflows/openfde.md')} index={url('workflows/index.json')}>
+   {groups.map(({name,Icon,items},i)=>
+    <section data-category={name}>
+     <h2><Icon size={21}/>{name}</h2>
+     <div class="cards">
+      {items.map(w=><SolutionCard item={w} eager={i===0}/>)}
      </div>
-    </a>
-    <div class="bottom">
-     <a class="only-flow" href={url('workflows/'+w.id+'/')}><span>{w.tool}</span><ArrowRight size={17}/></a>
-     <a class="other" href={url('workflows/'+w.id+'/')}>查看用法 <ArrowRight size={15}/></a>
-     <a class="only-tool" href={w.links[0][1]} target="_blank" rel="noopener">原项目 <ArrowUpRight size={15}/></a>
-     <a class="only-person" href={(w.links.find(([,link])=>link.includes('x.com/'))||w.links[0])[1]} target="_blank" rel="noopener">{w.links.some(([,link])=>link.includes('x.com/'))?'查看 X':'作者来源'} <ArrowUpRight size={15}/></a>
-    </div>
-   </article>
- )}
- </div>
- <div id="nothing" hidden>没有符合条件的工作流。<button>重置筛选</button></div>
- <div class="pack"><span>想把步骤和提示词留在本地？</span><a class="btn light" href={url('workflows/openfde.md')} download="OpenFDE-AI工作流.md"><Download size={17}/>下载全部工作流</a></div>
+    </section>
+   )}
+ </WorkflowLibrary>
+ <TaskNotifications client:load/>
 </div>
-<script>
- const list=document.querySelector<HTMLElement>('#collection')!;
- const search=document.querySelector<HTMLInputElement>('.library input')!;
- const modes=document.querySelectorAll<HTMLButtonElement>('[data-mode]');
- const filters=document.querySelectorAll<HTMLButtonElement>('[data-group]');
- const empty=document.querySelector<HTMLElement>('#nothing')!;
- let group='';
- function refresh(){
-  const keywords=search.value.trim().toLowerCase().split(/\s+/);
-  for(const b of filters)b.setAttribute('aria-pressed',String(b.dataset.group===group));
-  list.querySelectorAll<HTMLElement>('article').forEach(a=>{
-   a.hidden=!!(group&&a.dataset.category!==group)||!keywords.every(k=>a.dataset.entry!.includes(k));
-  });
-  empty.hidden=!!list.querySelector('article:not([hidden])');
- }
- function changeMode(){
-  const key=location.hash.slice(1);
-  list.dataset.view=['people','tools'].includes(key)?key:'flows';
-  modes.forEach(b=>b.setAttribute('aria-pressed',String(list.dataset.view===b.dataset.mode)));
- }
- modes.forEach(b=>b.onclick=()=>location.hash=b.dataset.mode!);
- window.addEventListener('hashchange',changeMode);changeMode();
- filters.forEach(b=>b.onclick=()=>{group=b.dataset.group!;refresh()});
- search.oninput=refresh;
- empty.querySelector('button')!.onclick=()=>{search.value='';group='';refresh()};
- refresh();
-</script>
-<style>
-.library{padding-top:50px}
-.toolbar,.modes,.modes button,label,.bottom,.bottom a,.byline,.pack{display:flex;align-items:center}
-.toolbar,.bottom,.pack{justify-content:space-between}
-.toolbar{margin-top:31px;border-bottom:1px solid var(--line);padding-bottom:14px;gap:16px;flex-wrap:wrap}
-.modes{gap:28px}
-.modes button{gap:8px;height:38px;font-size:16px;position:relative;color:var(--muted)}
-.modes button[aria-pressed=true]{color:var(--blue);font-weight:650}
-.modes button[aria-pressed=true]:after{content:'';height:3px;border-radius:4px;position:absolute;inset:auto 0 -15px;background:var(--blue)}
-label{padding:9px 12px;color:#697892;gap:9px;border-radius:8px;border:1px solid #dbe1ec;font-size:14px}
-label:focus-within{border-color:var(--blue)}input{border:0;outline:0;min-width:0;flex:1;color:var(--ink)}
-.filters{margin:23px 0}
-.card .entry-link{flex:1}
-.byline{gap:10px;font-size:13px;color:var(--muted)}
-.byline b{color:var(--accent)}
-h2{margin-top:12px;font-size:20px;line-height:1.5;letter-spacing:-.5px}
-h2 small{font-size:13px;font-weight:450;color:var(--muted);letter-spacing:0}
-.bottom{margin:0 22px;border-top:1px solid var(--line);font-size:14px;color:var(--blue)}
-.bottom a{gap:5px;padding:16px 0;font-weight:550}
-.bottom a.only-flow{width:100%;justify-content:space-between}
-.bottom a:hover{text-decoration:underline}
-[data-view=flows] .other,[data-view]:not([data-view=flows]) .only-flow,[data-view]:not([data-view=tools]) .only-tool,[data-view]:not([data-view=people]) .only-person{display:none}
-#nothing,.pack{margin-top:30px;padding:23px;border-radius:10px;background:#f5f8ff;color:var(--muted);gap:15px;flex-wrap:wrap}
+</Layout>
+<style is:global>
+.library{
+ padding-top:32px;
+.catalog-intro{font-size:14px;color:var(--muted);line-height:1.65;max-width:500px;margin-top:6px}
+.format-label{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
+.format-label select{border:1px solid #dbe3f0;padding:7px 12px;background:#fff;border-radius:16px;font-size:13px;color:var(--ink);max-width:100%;cursor:pointer}
+.results-info{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 20px;font-size:13px;color:var(--muted)}
+.results-info button{margin-left:10px;color:var(--blue)}
+@media(max-width:410px){.format-label>span{display:none}.results-info{gap:5px}}
+.toolbar,.controls,.modes,.modes button,label:not(.format-label),.pack a,.categories button,h2,.caption{display:flex;align-items:center}
+.toolbar{justify-content:space-between;gap:20px;flex-wrap:wrap;padding-bottom:26px;border-bottom:1px solid var(--line)}
+h1{font-size:35px;margin:0}
+.controls{gap:15px}
+.modes,.categories{position:relative;isolation:isolate;overflow:clip;overflow-clip-margin:12px}
+.modes{padding:4px;border-radius:24px;background:linear-gradient(128deg,#e5edfc,#eff3fb);box-shadow:inset 0 1px 4px #28529516}
+.modes button,.categories button{position:relative}
+.modes button{gap:6px;padding:0 14px;height:34px;font-size:14px;color:var(--muted);border-radius:20px}
+[data-glass-highlight]{position:absolute;inset:0;border-radius:inherit;background:white;box-shadow:0 2px 6px #18385d1a,inset 0 -1px 2px #0044880a}
+[data-glass-moving] [data-glass-highlight]{opacity:0}
+.modes button>:not([data-glass-highlight]),.categories button>:not([data-glass-highlight]){position:relative;z-index:1}
+.modes button[aria-checked=true]{color:var(--blue);font-weight:650}
+label:not(.format-label){height:42px;padding:0 12px;color:#697892;gap:9px;border-radius:22px;border:1px solid #dbe1ec;font-size:14px}
+label:focus-within{border-color:var(--blue)}
+input{border:0;outline:0;min-width:0;flex:1;color:var(--ink);width:165px}
+.catalog{display:grid;grid-template-columns:208px minmax(0,1fr);gap:40px;margin-top:28px}
+aside{align-self:start}
+@media(min-width:1011px) and (min-height:525px){aside{position:sticky;top:104px}}
+#collection{scroll-margin-top:24px;min-width:0}
+.caption,h2{height:32px;margin-bottom:16px}
+.caption{font-size:14px;color:var(--muted);font-weight:600;padding-left:12px}
+.categories,.pack{display:grid;gap:5px}
+.categories button,.pack a{font-size:15px;gap:12px;padding:12px;border-radius:24px;color:#46546a}
+.categories small{font-size:12px;font-weight:500;min-width:24px;border-radius:6px;background:#f2f5fa;margin-left:auto;padding:3px 5px}
+.categories button:hover,.pack a:hover{color:var(--blue);background:#f6f8fd}
+.categories button[aria-checked=true]{color:var(--blue);font-weight:650}
+.categories [data-glass-highlight]{background:#e5efff;box-shadow:inset 0 0 0 1px #2e6ef615,inset 0 2px 4px white,0 2px 6px #14387d09}
+.categories button[aria-checked=true] small{background:white}
+.pack{border-top:1px solid var(--line);margin-top:22px;padding-top:16px}
+.pack a{font-size:14px;padding:9px 12px}
+h2{font-size:20px;gap:10px;letter-spacing:-.6px}
+h2 svg{color:var(--blue)}
+section{margin-bottom:34px}
+section:last-of-type{margin-bottom:0}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+[data-view=flows] .other,[data-view]:not([data-view=flows]) .only-flow,[data-view]:not([data-view=tools]) .only-tool,[data-view]:not([data-view=people]) .only-person{display:none!important}
+
+#nothing{padding:24px;background:#f5f8ff;color:var(--muted);border-radius:10px}
 #nothing button{color:var(--blue)}
-@media(max-width:715px){.modes{gap:20px}.modes button{font-size:15px;gap:5px}.toolbar{flex-direction:column-reverse;align-items:stretch;margin-top:20px}label{width:100%}.filters button{padding:7px 8px;font-size:12px}.library{padding-top:34px}}
+@media(max-width:1160px){
+ .catalog{grid-template-columns:185px minmax(0,1fr);column-gap:24px}
+
+ .controls{gap:10px}.modes button{padding:0 10px}
+}
+@media(max-width:1010px){
+ .catalog{display:flex;flex-direction:column;gap:0;margin-top:18px}
+ aside{display:contents}
+ .controls{width:100%;justify-content:space-between}
+ .toolbar{padding-bottom:18px}
+ .caption{display:none}
+ .categories{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-bottom:24px}
+ .categories button{font-size:14px;padding:10px 0;justify-content:center;gap:6px;border:1px solid var(--line)}
+ .categories button[aria-checked=true]{border-color:#cddfff}
+ .categories small{margin:0;min-width:0;padding:0;background:none!important}
+ .categories svg{display:none}
+ .pack{display:flex;flex-wrap:wrap;justify-content:space-between;order:1;margin-top:0}
+}
+@media(max-width:680px){
+ &{padding-top:22px}h1{font-size:29px}
+ .toolbar{gap:14px;padding:0;border:none}
+ .controls{flex-direction:column;align-items:stretch}
+ .modes button{flex:1;justify-content:center;padding:0;white-space:nowrap}
+ .categories{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:18px}
+ .categories canvas{display:none}
+ .grid-selection{position:absolute;inset:0 auto auto 0;pointer-events:none;width:calc((100% - 14px)/3);height:39px;border-radius:24px;background:#e5efff;box-shadow:inset 0 0 0 1px #2e6ef615,inset 0 2px 4px white;transition:translate .32s cubic-bezier(.22,1.25,.4,1)}
+ .grid-selection~button [data-glass-highlight]{display:none}
+ .categories button{font-size:13px;gap:4px;height:39px}
+ .catalog{margin-top:12px}
+ .cards{grid-template-columns:minmax(0,1fr);gap:18px}
+ h2{margin-bottom:10px;font-size:20px}
+ section{margin-bottom:24px}
+ .pack a{font-size:13px;padding-inline:0;gap:6px}
+}
+}
 </style>

@@ -1,94 +1,49 @@
 ---
 import Layout from '../components/Layout.astro';
-import Share from '../components/Share.astro';
-import {url,repo,communityLink} from '../data';
-import {topics} from '../community/topics.mjs';
-import {ArrowUpRight,ArrowRight,BookOpen,MessagesSquare,Send,Download} from 'lucide-astro';
+import InspirationFeed from '../components/InspirationFeed';
+import {url,communityLink} from '../data';
+import {Plus,Gift,ArrowUpRight} from 'lucide-astro';
+import {inspirations,scenes,submitWork,challenge} from '../community/inspirations';
 ---
-<Layout title="社区话题" active="community/" desc="从真实企业案例出发，讨论 FDE 求职、智能体交付和业务建模。下载话题海报，分享你的一线经验。">
- <div class="wall">
- <div class="wrap">
-  <div class="eyebrow">Community</div>
-  <h1>社区话题</h1>
-  <p class="subtitle">从真实案例出发，和同行聊聊你会怎么做。</p>
-  <div class="columns">
-   <section>
-    <div class="filters" aria-label="筛选话题">
-     {['全部',...topics.map(t=>t.tag)].map((label,i)=><button data-filter={i?topics[i-1].id:''} aria-pressed={i===0?'true':'false'}>{label}</button>)}
-    </div>
-    {topics.map((item,i)=>
-     <article class="panel" id={item.id} style={'--accent:'+item.color}>
-      <div class="post">
-       <div class="meta"><span>{item.tag}</span><b>OpenFDE</b>发起 · 0{i+1}</div>
-       <h2><a href={'#'+item.id}>{item.title}</a></h2>
-       <p>{item.body}</p>
-       <a class="origin" href={url(item.path)}><BookOpen size={15}/>{item.source}<ArrowUpRight size={15}/></a>
-      </div>
-      <a class="thumb" href={url('share/'+item.id+'.png')} target="_blank" rel="noopener" aria-label={'查看配图 · '+item.source}><img src={url('share/'+item.id+'.png')} width="1080" height="1440" alt={item.source+'话题海报'}/></a>
-      <div class="bottom"><Share item={item}/>
-      {communityLink&&<a class="talk" href={communityLink}><MessagesSquare size={16}/>参与讨论</a>}
-      </div>
-     </article>)}
-   </section>
-   <aside>
-    <div class="panel introbox">
-     <div class="art"><MessagesSquare size={56} stroke-width={1.5}/></div>
-     <h2>一起聊聊现场经验</h2>
-     <p>选一个你遇到过的问题，把配图和文案带到同行群或社交平台，聊聊你会怎么做。</p>
-     <p>有值得拆解的案例？欢迎提供公开来源或脱敏后的业务场景。</p>
-     <a class="btn" href={repo?repo+'/issues/new?template=case.md':url('about/#join')}><Send size={16}/>贡献选题</a>
-     {communityLink&&<a class="talk" href={communityLink}>前往社区交流 <ArrowRight size={16}/></a>}
-    </div>
-    <a class="template" href={url('workflows/article-cards/')}>长文怎么变成图文卡片？<ArrowRight size={15}/></a>
-    <a class="template" href={url('share/captions.txt')} download><Download size={15}/>下载全部话题文案</a>
-    <a class="template" href={url('contribute.md')} download><Download size={15}/>下载投稿模板</a>
-   </aside>
+<Layout title="作品广场" active="community/" desc="浏览创作者的互动作品和 AI 工作流，收藏喜欢的点子，生成自己的改编指令，分享创作合集。">
+ <div class="wrap community">
+  <div class="heading">
+   <h1>作品广场</h1>
+   <a class="btn" href={submitWork} target="_blank" rel="noopener"><Plus size={17}/>分享作品</a>
   </div>
- </div></div>
+  <p class="lead-in">浏览 {inspirations.length} 条灵感，体验原作，或拿走一份可以改写的 AI 指令。 <a href={url('reproduce/')} style="color:var(--blue)">看实测复现 →</a></p>
+  <aside>
+   <div class="gift"><Gift size={23}/></div>
+   <div><small>创作挑战 · 第 01 期</small><h2>给朋友做一份互动礼物</h2>
+    <p>用一句祝福做张会亮灯的贺卡，或把共同回忆做成趣味问答。用化名和原创素材就能开始。</p></div>
+   <div class="participate"><a href={url('community/?remix=stars')}>试试改编 →</a>
+    <a href={challenge} target="_blank" rel="noopener">投稿挑战 <ArrowUpRight size={15}/></a></div>
+  </aside>
+  <InspirationFeed client:load items={inspirations} scenes={scenes} base={url('community/')} submission={submitWork}/>
+  <p class="info">点击作者查看出处。作品与配图归原作者所有，改编指令由 OpenFDE 整理。原帖与图源在详情页分别列出。投稿通过 GitHub Issues 提交，审核后收录。{communityLink&&<a href={communityLink} target="_blank" rel="noopener">参与交流 ↗</a>}</p>
+ </div>
+ <script define:vars={{careers:url('research/#careers'),publish:url('workflows/xhs-series/')}}>
+  if(location.hash==='#careers')location.replace(careers);
+  if(location.hash==='#need-publishing')location.replace(publish);
+ </script>
 </Layout>
-<script>
- const options=document.querySelectorAll<HTMLButtonElement>('[data-filter]');
- function filter(id:string){
-  options.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===id)));
-  document.querySelectorAll<HTMLElement>('.wall article').forEach(a=>a.hidden=!!id&&a.id!==id);
- }
- options.forEach(b=>b.onclick=()=>{
-  history.replaceState(null,'',location.pathname);
-  filter(b.dataset.filter!);
- });
- window.addEventListener('hashchange',()=>{filter('');document.getElementById(location.hash.slice(1))?.scrollIntoView()});
-</script>
 <style>
-.wall{padding:50px 0 80px;background:linear-gradient(#f1f6ff, #f7f9fc 350px);min-height:80vh}
-h1{font-size:38px;margin-top:12px;letter-spacing:-1px}
-.subtitle{margin-top:8px;font-size:16px}
-.columns{display:grid;grid-template-columns:minmax(0,1fr) 294px;gap:28px;margin-top:30px}
-.filters{margin:0 0 21px}
-.filters button{background:#fff}
-.filters button[aria-pressed=true]{background:var(--blue)}
-article{display:grid;grid-template-columns:1fr 128px;align-items:center;padding:26px 28px 18px;gap:20px 30px;margin:0 0 20px;scroll-margin:20px}
-article:target{border-color:#759afa;box-shadow:0 0 0 3px #abc8ff55}
-.meta,.origin,.template,.bottom,.talk{display:flex;align-items:center;gap:7px}
-.meta{font-size:12px;color:#6b778e}
-.meta b{margin-left:5px;font-weight:620}
-.meta span{background:color-mix(in srgb,var(--accent) 9%,white);color:var(--accent);padding:5px 9px;border-radius:5px;font-weight:600}
-h2{font-size:21px;line-height:1.48;margin:13px 0 9px;letter-spacing:-.45px}
-.post p,aside p{font-size:15px;line-height:1.8;color:#536179}
-.origin,.talk{color:var(--blue);font-size:14px;margin-top:15px;width:fit-content}
-a:not(.btn):hover{color:var(--blue);text-decoration:underline}
-.thumb img{display:block;width:100%;height:auto;border-radius:7px;border:1px solid var(--line)}
-.thumb:hover{transform:translateY(-2px)}
-.bottom{grid-column:1/-1;border-top:1px solid var(--line);padding-top:15px;justify-content:space-between;flex-wrap:wrap;gap:14px}
-.talk{margin:0}
-aside{align-self:start;margin-top:60px}
-.introbox{padding:22px}
-.art{background:repeating-linear-gradient(120deg,#deebff 0 1px,transparent 1px 20px),linear-gradient(102deg,#eef7ff,#cadfff);height:94px;display:grid;place-items:center;margin:-22px -22px 20px;color:var(--blue)}
-aside h2{font-size:19px}
-aside p{font-size:14px;margin-bottom:14px}
-aside .btn{width:100%;margin-top:5px}
-aside .talk,.template{justify-content:center;margin-top:16px}
-.template{font-size:14px;color:var(--muted)}
-@media(max-width:950px){.columns{grid-template-columns:1fr}.wall{padding-top:32px}aside{margin-top:0}.art{display:none}}
-@media(max-width:680px){article{grid-template-columns:1fr 76px;gap:14px;padding:18px 16px}.post{display:contents}.post p,.origin{grid-column:1/-1}.thumb{grid-column:2;grid-row:1/3}h2{font-size:18px;margin:0}.origin{margin:0;font-size:13px}.meta{gap:4px;font-size:11px}.meta span{padding:4px 6px}.filters button{font-size:12px;padding:7px 9px}.columns{margin-top:22px}.subtitle{font-size:15px}.wall h1{font-size:31px}.post p{font-size:14px}}
-@media(max-width:680px){.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:2px 0;gap:5px}.filters button{white-space:nowrap;flex:1;padding:7px 5px}.columns{grid-template-columns:minmax(0,1fr)}}
+.community{padding:32px 0 70px}
+.community:has(:global(.if-list)) aside{display:none}
+.community:has(:global(.if-list)) .lead-in{margin-bottom:22px}
+.heading,aside,.participate,.participate a,.gift{display:flex;align-items:center;gap:12px}
+.heading{justify-content:space-between}
+h1{font-size:36px;letter-spacing:-1.2px}
+.btn{border-radius:24px;padding:10px 18px;gap:6px;font-size:14px}
+.lead-in,.info,aside p{color:var(--muted);font-size:15px;line-height:1.75;margin-top:9px}
+aside{margin:24px 0 29px;border-radius:18px;background:linear-gradient(110deg,#ebf4ff,#f5f3ff);border:1px solid #dce6fb;padding:21px 24px;gap:18px}
+.gift{width:48px;height:48px;border-radius:15px;flex:none;justify-content:center;color:var(--blue);background:#ffffffc9}
+aside h2{font-size:20px;margin:4px 0}
+aside small,.participate a{color:#214fc7;font-weight:600;font-size:13px}
+aside p{margin-top:4px;font-size:14px}
+.participate{margin-left:auto;gap:18px;flex:none}.participate a{gap:3px;font-size:14px}
+.participate a:first-child{background:white;padding:10px 15px;border-radius:24px}
+.participate a:hover{text-decoration:underline}.info{margin-top:30px;font-size:13px}
+@media(max-width:890px){.gift{display:none}.participate{flex-direction:column}}
+@media(max-width:630px){.community{padding-top:20px}h1{font-size:29px}.btn{padding:8px 12px}aside{padding:16px;display:block;margin:18px 0}.participate{flex-direction:row;margin-top:12px}aside h2{font-size:18px}aside p{font-size:13px}.lead-in{font-size:14px}}
 </style>

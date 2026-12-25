@@ -1,0 +1,87 @@
+---
+import {ArrowRight,ArrowUpRight,Eye,X,BookOpen,BriefcaseBusiness,Images,Library,Scissors,Workflow} from 'lucide-astro';
+import WorkflowCover from './WorkflowCover.astro';
+import Handoff from './Handoff.astro';
+import {url} from '../data';
+import {searchText,sourceType} from '../solutions.mjs';
+const {item:w,eager=false,featured=false}=Astro.props;
+const icons={'小说创作':BookOpen,'图文发布':Images,'内容再创作':Scissors,'业务自动化':BriefcaseBusiness,'知识整理':Library};
+const Icon=icons[w.category]||Workflow;
+const path=url('workflows/'+w.id+'/');
+const social=w.links.find(([,link])=>link.includes('x.com/'));
+---
+<article class="solution" data-entry={searchText(w)} data-format={sourceType(w)} style={'--tone:'+w.color}>
+ <a href={path} class="entry-link">
+  <WorkflowCover item={w} eager={eager}/>
+  <div class="summary">
+   <div class="source-line"><span><Icon size={14}/>{w.category}</span><i></i>{w.tool}</div>
+   <h3 class="only-flow">{w.title}</h3>
+   {featured?<div class="outputs">{w.chain[0]} <ArrowRight size={14}/> {w.chain[2]}</div>:<>
+    <h3 class="only-tool">{w.tool}</h3>
+    <h3 class="only-person">{w.author} <small>{w.account}</small></h3>
+    <p class="only-flow">{w.about}</p>
+    <p class="other">{w.reference}</p>
+   </>}
+  </div>
+ </a>
+ <div class="card-actions">
+  <button class="only-flow preview" aria-haspopup="dialog" aria-controls={'preview-'+w.id}><Eye size={16}/>预览示例</button>
+  <div class="only-flow"><Handoff item={w}/></div>
+  {!featured&&<>
+   <a class="other" href={path}>查看方案 <ArrowRight size={15}/></a>
+   <a class="only-tool" href={w.links[0][1]} target="_blank" rel="noopener">原始出处 <ArrowUpRight size={15}/></a>
+   <a class="only-person" href={(social||w.links[0])[1]} target="_blank" rel="noopener">{social?'查看 X':'作者来源'} <ArrowUpRight size={15}/></a>
+  </>}
+ </div>
+ <dialog class="example-modal" id={'preview-'+w.id} aria-labelledby={'name-'+w.id}>
+  <div class="dialog-body">
+   <div class="dialog-head"><span>OpenFDE · 模拟示例</span><button class="dismiss" aria-label="关闭预览" autofocus><X size={18}/></button></div>
+   <h3 id={'name-'+w.id}>{w.title}</h3>
+   <div class="sample"><b>输入素材</b><p>{w.sample}</p></div>
+   <div class="sample output"><b>预期产出</b><p>{w.result}</p></div>
+   <div class="dialog-links"><a href={w.links[0][1]} target="_blank" rel="noopener">{w.tool} <ArrowUpRight size={14}/></a><a class="btn" href={path}>查看完整方案 <ArrowRight size={15}/></a></div>
+  </div>
+ </dialog>
+</article>
+<script>
+ document.querySelectorAll<HTMLButtonElement>('.solution .preview').forEach(button=>{
+  const dialog=document.getElementById(button.getAttribute('aria-controls')!) as HTMLDialogElement;
+  button.onclick=()=>dialog.showModal();
+  dialog.querySelector<HTMLButtonElement>('.dismiss')!.onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+ });
+</script>
+<style>
+.solution{display:flex;flex-direction:column;min-width:0;background:white;border:1px solid #e0e6ef;border-radius:18px;overflow:hidden;box-shadow:0 3px 12px #11295406;transition:box-shadow .2s,border-color .2s}
+.solution:hover{box-shadow:0 10px 30px #18356912;border-color:#b8caf1}
+.entry-link{flex:1;display:block}
+.entry-link:hover h3{color:var(--blue)}
+.entry-link:focus-visible{outline-offset:-4px}
+.summary{padding:17px 20px 16px}
+.source-line,.source-line span,.outputs,.card-actions,.card-actions button,.card-actions a,.dialog-links,.dialog-head,.dialog-links a{display:flex;align-items:center;gap:7px}
+.source-line{font-size:12px;line-height:1.5;color:#63718a;gap:10px;flex-wrap:wrap}
+.source-line span{color:var(--tone);font-weight:600;gap:5px}
+.source-line i{width:3px;height:3px;background:#a8b3c4;border-radius:100%}
+h3{font-size:clamp(17px,1.4vw,20px);line-height:1.5;letter-spacing:-.5px;margin:9px 0 0;text-wrap:pretty}
+h3 small{font-size:13px;letter-spacing:0;font-weight:450;color:var(--muted)}
+.outputs,p{font-size:14px;color:var(--muted);margin-top:7px;line-height:1.7}
+.outputs{font-size:13px;gap:8px}
+.card-actions,.dialog-links,.dialog-head{justify-content:space-between;flex-wrap:wrap;gap:10px}
+.card-actions{border-top:1px solid #edf0f5;margin:0 20px;padding:12px 0;min-height:56px}
+.card-actions button,.card-actions a{font-size:13px;line-height:2.3;color:#44546c}
+.card-actions button:hover,.card-actions a:hover{color:var(--blue)}
+.example-modal{width:min(94vw,620px);max-height:88dvh;color:var(--ink);margin:auto;border:0;border-radius:22px;padding:0;box-shadow:0 22px 90px #0e203733;overscroll-behavior:contain}
+.example-modal::backdrop{background:#13274459;backdrop-filter:blur(6px)}
+:global(body:has(.example-modal[open])){overflow:hidden}
+.dialog-body{padding:23px 28px 26px}
+.dialog-head{font-size:13px;color:var(--blue);font-weight:600}
+.dialog-body h3{font-size:22px;margin:7px 0 22px}
+.dismiss{display:grid;place-items:center;border-radius:50%;width:32px;height:32px;background:#f2f5fa}
+.sample{padding:18px;background:#f6f8fb;border-radius:12px;font-size:14px;margin-top:12px}
+.output{background:#eef5ff;color:#184fd0}
+.sample p{white-space:pre-line;color:#344562}
+.dialog-links{margin-top:23px;font-size:14px;color:var(--blue)}
+.dialog-links .btn{border-radius:22px;padding:10px 16px;font-size:14px}
+@media(max-width:1050px){.summary{padding:16px}.card-actions{margin:0 16px}}
+@media(max-width:680px){.dialog-body{padding:17px}.dialog-body h3{font-size:19px}h3{font-size:18px}}
+</style>

@@ -1,0 +1,20 @@
+---
+const {labels,name}=Astro.props;
+---
+<category-filter class="filters" role="group" aria-label={name}>
+ {['全部',...labels].map((label,i)=><button aria-pressed={i===0?'true':'false'} data-category-name={i?label:''}>{label}</button>)}
+</category-filter>
+<script>
+ customElements.define('category-filter',class extends HTMLElement{
+  connectedCallback(){
+   const buttons=this.querySelectorAll('button');
+   const entries=this.parentElement!.querySelectorAll<HTMLElement>('[data-groups]');
+   buttons.forEach(button=>button.onclick=()=>{
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(button===b)));
+    const key=button.dataset.categoryName;
+    entries.forEach(entry=>entry.hidden=!!key&&!JSON.parse(entry.dataset.groups!).includes(key));
+   });
+  }
+ });
+</script>
+<style>.filters button{border-radius:22px}.filters button:hover{border-color:var(--blue)}</style>

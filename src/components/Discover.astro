@@ -1,0 +1,142 @@
+---
+import {ArrowRight,Search,ArrowUpRight} from 'lucide-astro';
+import {results} from '../discovery';
+import {url} from '../data';
+// Curves on both sides of the search field. Keep the center clear at narrow widths.
+const strands=Array.from({length:44},(_,i)=>i);
+---
+<section class="discover">
+ <div class="sky" aria-hidden="true">
+  <svg viewBox="0 0 1440 400" preserveAspectRatio="none" fill="none">
+   <defs>
+    <linearGradient id="thread" x1="0" y1="0" x2="1" y2="0" gradientUnits="objectBoundingBox">
+     <stop stop-color="#3774ff"/><stop offset=".43" stop-color="#007cff"/><stop offset="1" stop-color="#53b6ff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="bead"><stop stop-color="#fff"/><stop offset=".62" stop-color="#bfe7ff"/><stop offset="1" stop-color="#2368ff"/></radialGradient>
+   </defs>
+   <g stroke="url(#thread)" stroke-width=".85">
+   {strands.map(i=><path opacity={.23+i*.005} d={`M-50 ${78+i*4.7} C120 ${72+i*5.8} 138 ${390-i*4.2} 336 ${281+i*1.68} S570 ${200+i*1.5} 730 368`}/>)}
+   <g transform="translate(1440 0) scale(-1 1)">
+   {strands.map(i=><path opacity={.23+i*.005} d={`M-52 ${32+i*5.1} C149 ${109+i*5.6} 115 ${333-i*4.7} 304 ${277+i*1.8} S515 ${202+i*1.2} 731 368`}/>)}
+   </g>
+   </g>
+   {[[98,153,5],[235,270,4],[152,234,3],[285,307,3],[1230,240,4],[1345,205,6],[1160,318,4],[1370,248,3]].map(([x,y,r])=>
+     <g><circle cx={x} cy={y} r={r*2.7} stroke="#699bff" stroke-opacity=".25"/><circle cx={x} cy={y} r={r} fill="url(#bead)"/></g>)}
+  </svg>
+ </div>
+ <div class="wrap hub">
+  <h1>把 AI 创意<span>做出来</span></h1>
+  <p>看实测结果，换上自己的素材，<br/>带走能用的成品和复现包。</p>
+  <div class="finder">
+   <form role="search" action={url('community/')}>
+    <Search size={22} stroke-width={1.8}/>
+    <input name="q" aria-label="搜索灵感、项目、工作流和机会" autocomplete="off" placeholder="搜索灵感、项目、工作流和机会" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="matches"/>
+    <button aria-label="搜索"><ArrowRight size={23}/></button>
+   </form>
+   <div hidden id="matches" role="listbox" aria-label="匹配内容">
+    {results.map(([kind,name,path,terms],i)=><a id={'match-'+i} role="option" tabindex="-1" href={path} data-query={[kind,name,terms].join(' ').toLowerCase()}><small>{kind}</small><span>{name}</span><ArrowUpRight size={16}/></a>)}
+   </div>
+   <div class="no-match" hidden>没有找到匹配项。<a href={url('community/')}>去作品广场看看 →</a></div>
+  </div>
+  <div class="examples"><span>试试</span>{['公众号配图','旅行纪念票','小红书','字幕转教程','小说'].map(term=><button>{term}</button>)}</div>
+ </div>
+</section>
+<script>
+ const finder=document.querySelector<HTMLElement>('.finder')!;
+ const input=finder.querySelector('input')!;
+ const list=finder.querySelector<HTMLElement>('#matches')!;
+ const empty=finder.querySelector<HTMLElement>('.no-match')!;
+ const links=Array.from(list.querySelectorAll('a'));
+ let matches:HTMLAnchorElement[]=[];
+ let active=-1;
+ function close(){
+  list.hidden=empty.hidden=true;
+  input.setAttribute('aria-expanded','false');
+  input.removeAttribute('aria-activedescendant');
+ }
+ function highlight(index:number){
+  active=index;
+  matches.forEach((a,i)=>a.setAttribute('aria-selected',String(i===active)));
+  if(active<0)input.removeAttribute('aria-activedescendant');
+  else{
+   input.setAttribute('aria-activedescendant',matches[active].id);
+   matches[active].scrollIntoView({block:'nearest'});
+  }
+ }
+ function update(){
+  const text=input.value.trim().toLowerCase();
+  if(!text){matches=[];close();return}
+  const words=text.split(/\s+/);
+  matches=links.filter(link=>words.every(k=>link.dataset.query!.includes(k))).slice(0,7);
+  links.forEach(a=>a.hidden=!matches.includes(a));
+  empty.hidden=matches.length>0;
+  list.hidden=!matches.length;
+  input.setAttribute('aria-expanded',String(!list.hidden));
+  highlight(-1);
+ }
+ input.oninput=input.onfocus=update;
+ input.onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.key==='Escape'){close();return}
+  if(!['ArrowDown','ArrowUp'].includes(e.key)||!matches.length)return;
+  e.preventDefault();
+  if(list.hidden)update();
+  const n=matches.length;
+  highlight(e.key==='ArrowDown'?(active+1)%n:active<=0?n-1:active-1);
+ };
+ finder.querySelector('form')!.onsubmit=e=>{
+  e.preventDefault();
+  if(!input.value.trim()){location.assign(finder.querySelector('form')!.action);return}
+  if(list.hidden)update();
+  matches[Math.max(0,active)]?.click();
+ };
+ document.querySelectorAll<HTMLButtonElement>('.examples button').forEach(b=>b.onclick=()=>{
+  input.value=b.textContent!;input.focus();update();
+ });
+ document.addEventListener('pointerdown',e=>{if(!finder.contains(e.target as Node))close()});
+ document.addEventListener('focusin',e=>{if(!finder.contains(e.target as Node))close()});
+</script>
+<style>
+.discover{position:relative;text-align:center;isolation:isolate}
+.sky{position:absolute;inset:-82px 0 0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#fff 14%,#ffffff35 66%),linear-gradient(170deg,#f9fcff 20%,#e2efff 96%);mask-image:linear-gradient(black 77%,transparent)}
+.sky:before{content:'';position:absolute;inset:0;background-image:radial-gradient(#7a9ae352 .8px,transparent .9px);background-size:19px 19px;mask-image:linear-gradient(90deg,#000,transparent 38% 62%,#000)}
+.sky svg{position:absolute;inset:auto 0 0;height:90%;width:100%}
+.hub{padding:32px 0 48px}
+h1{font-size:clamp(40px,4vw,62px);letter-spacing:-.039em;line-height:1.25;font-weight:750;color:#0b1a35}
+h1 span{color:var(--blue);background:linear-gradient(112deg,#2251f3 10%,#287ffd);background-clip:text;-webkit-text-fill-color:transparent}
+p br{display:none}
+p{font-size:17px;color:#506484;margin-top:15px;line-height:1.75}
+.finder{position:relative;width:min(670px,100%);margin:30px auto 0;z-index:3;text-align:left}
+form{display:flex;align-items:center;background:white;border-radius:40px;border:1px solid #c6d8fa;padding:8px 9px 8px 23px;gap:14px;box-shadow:0 8px 28px #225de217,0 1px 4px #2149980a,0 0 0 5px #ffffff80;color:#6980a5;transition:box-shadow .2s}
+form:focus-within{border-color:#74a3ff;box-shadow:0 10px 28px #235af11a,0 0 0 5px #4380ff16}
+input{flex:1;min-width:0;outline:none;border:0;font-size:16px;color:var(--ink)}
+input::placeholder{color:#8492a9}
+form button{flex:none;width:44px;height:44px;border-radius:50%;color:white;background:linear-gradient(145deg,#3980ff,#1745ed);box-shadow:0 3px 8px #235af144,inset 0 2px 4px #ffffff55;display:grid;place-items:center}
+form button:hover{transform:translateX(1px);color:#fff;background:#1146d4}
+.examples{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;color:#62738e;font-size:13px;flex-wrap:wrap}
+.examples button{background:#ffffffb8;border:1px solid #d8e4f9;padding:6px 13px;border-radius:20px;color:#455a7c}
+.examples button:hover{background:white;color:var(--blue);border-color:#a9c2ff}
+#matches,.no-match{position:absolute;top:calc(100% + 10px);width:100%;background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px #122f6526;padding:8px;max-height:min(330px,43dvh);overflow-y:auto;overscroll-behavior:contain}
+#matches a{display:flex;align-items:center;gap:12px;border-radius:12px;padding:13px;font-size:15px}
+#matches a:hover,#matches a[aria-selected=true]{background:#eff5ff;color:var(--blue)}
+#matches small{font-size:12px;flex:none;color:var(--blue)}
+#matches span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#matches svg{margin-left:auto;flex:none}
+.no-match{padding:18px;color:var(--muted);font-size:14px}
+.no-match a{color:var(--blue)}
+@media(max-width:850px){.sky svg{opacity:.55}.hub{padding:36px 0 42px}p{font-size:15px}}
+@media(max-width:620px){
+ .sky svg{height:68%;opacity:.4}
+ h1{font-size:clamp(28px,7.5vw,37px);letter-spacing:-.055em}
+ p br{display:block}p{font-size:14px;margin:12px auto 0}
+ .finder{margin-top:21px}
+ form{padding:6px 7px 6px 16px;gap:8px}
+ form button{width:37px;height:37px}
+ form svg{width:19px}
+ input::placeholder{font-size:14px}
+ .examples{gap:6px;font-size:12px;margin-top:16px}
+ .examples span,.examples button:nth-last-child(-n+2){display:none}
+ .examples button{padding:5px 10px}
+}
+@media(max-width:365px){h1{font-size:25px}}
+</style>

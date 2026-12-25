@@ -1,0 +1,38 @@
+---
+import {ArrowUpRight,Plus} from 'lucide-astro';
+import Layout from '../components/Layout.astro';
+import CategoryFilter from '../components/CategoryFilter.astro';
+import {issueDraft} from '../data';
+import {opportunities} from '../opportunities';
+const submit=issueDraft('[机会] 推荐公开机会','原始链接和发布方\n\n希望谁参与、交付什么\n\n报名方式及截止日期\n\n报酬及依据（没有请注明）');
+---
+<Layout active="opportunities/" title="机会广场" desc="从公开需求、外包项目、创作激励和合作渠道，发现可以参与的 AI 项目。">
+ <div class="wrap page">
+  <div class="top"><h1>机会广场</h1><a class="btn" href={submit} target="_blank" rel="noopener"><Plus size={16}/>推荐机会</a></div>
+  <p class="subtitle">找需求、接项目，或为自己的想法找搭档。请到原站确认最新状态与参与条件。</p>
+  <CategoryFilter labels={[...new Set(opportunities.map(o=>o.category))]} name="筛选机会"/>
+  <div class="feed">
+   {opportunities.map(o=><article id={o.id} class="panel" data-groups={JSON.stringify([o.category])}>
+    <div class="meta"><strong>{o.category}</strong>{o.type}</div>
+    <h2>{o.title}</h2><p>{o.body}</p>
+    <div class="source">{o.source} · {o.date}{o.summary&&<a href={o.summary} target="_blank" rel="noopener">RemoteCN 摘要 ↗</a>}</div>
+    <a href={o.href} target="_blank" rel="noopener">{o.action}<ArrowUpRight size={16}/></a>
+   </article>)}
+  </div>
+  <p>收录于 2026-12-19。公开反馈、项目招募和平台入口分别标注。OpenFDE 不参与交易，无法保证名额或收入。</p>
+ </div>
+</Layout>
+<style>
+.page{padding-top:38px}.top,.meta,a,.source{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top{justify-content:space-between}.top h1{margin:0}.btn{border-radius:24px;padding:9px 14px;font-size:14px}
+.feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+article{display:flex;flex-direction:column;padding:26px;scroll-margin-top:100px}
+article:target{border-color:var(--blue)}
+.meta,.source,.feed+p{color:var(--muted);font-size:13px;line-height:1.65}
+strong{font-weight:600;border-radius:7px;color:#2254b8;background:#eff5ff;padding:4px 10px}
+h2{font-size:21px;margin:18px 0 8px}article p{font-size:15px;color:#435470;line-height:1.8;margin-bottom:22px}
+.source{margin-top:auto;padding-top:15px;border-top:1px solid var(--line)}
+article a{color:var(--blue);gap:5px}article>a{font-size:15px;font-weight:600;margin-top:14px}
+article a:hover{text-decoration:underline}.feed+p{margin-top:24px}
+@media(max-width:760px){.feed{grid-template-columns:1fr}article{padding:18px}.btn{padding:7px 10px;font-size:13px;gap:4px}h2{font-size:19px}}
+</style>

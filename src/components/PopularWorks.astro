@@ -1,0 +1,162 @@
+---
+import {ArrowUpRight,Flame,Search,ChevronDown,Info} from 'lucide-astro';
+import {popular,checkedOn,toyRules,redRules} from '../popular.mjs';
+import {url} from '../data';
+import {platforms} from '../interactive';
+const douyin=platforms.find(p=>p.id==='douyin')!;
+const groups=['全部','B 站 Toy','小红书小工具','抖音小站'];
+const proofs=[...new Set(popular.map(w=>w.proof))];
+---
+<section id="popular">
+ <div class="heading"><h2><Flame size={23}/>热门项目 <span>{popular.length}</span></h2><small>核对日期 {checkedOn}</small></div>
+ <p class="gallery-note">热度取自作品详情、平台展示或报道。作者按平台版本标注。标为「变现思路」的内容是编辑建议，未核实实际收入。</p>
+ <div class="filters-row">
+  <div class="switches" role="group" aria-label="按平台查看">
+   {groups.map((g,i)=><button data-site={g} aria-pressed={i===0?'true':'false'}>{g}{i!==3&&<span>{i===0?popular.length:popular.filter(w=>w.platform===g).length}</span>}</button>)}
+  </div>
+  <div class="tools-row">
+   <label><Search size={16}/><input type="search" placeholder="搜作品或作者" aria-label="搜热门作品或作者"/></label>
+   <select aria-label="筛选变现依据"><option value="">全部变现依据</option>{proofs.map(t=><option>{t}</option>)}</select>
+  </div>
+ </div>
+ <details class="rules">
+  <summary><Info size={15}/>如何看变现信息 <ChevronDown size={15}/></summary>
+  <p>「奖金已披露」有公开金额。「获奖记录」只确认奖项。「变现思路」是编辑建议，未核实该作品是否采用或获得收入。游玩量、视频播放量和粉丝增长都不能换算成收入。</p>
+  <p>据<a href={toyRules} target="_blank" rel="noopener">B 站 Toy 开发者 FAQ</a>，Toy 没有直接播放分成，可带动关联视频，不能接入第三方广告。<a href={redRules} target="_blank" rel="noopener">小红书小工具服务协议</a>列有付费功能，开通和结算以平台为准。</p>
+  <p>数据为核对当日看到的公开记录，报道沿用原文时间。部分原作需要在 App 内搜索标题，点击配图可回到图源。</p>
+ </details>
+ <div class="works">
+  {popular.map(w=><article data-site={w.platform} data-proof={w.proof} data-key={[w.title,w.author,w.platform,w.award,w.note,w.id].join(' ').toLowerCase()}>
+   <div class="top">
+    {w.image&&<a class="poster" href={w.imageSource} target="_blank" rel="noopener" title="查看原图出处">
+     <img data-glass-skip src={w.image} referrerpolicy="no-referrer" alt={w.title+' · 来源配图'} loading="lazy"/>
+    </a>}
+    <div class="identity">
+     <div class:list={['meta',{red:w.platform==='小红书小工具'}]}>{w.platform}<i></i>{w.heat}</div>
+     <h3><a href={w.links[0][1]} target="_blank" rel="noopener">{w.title}</a></h3>
+     <div class="by">@{w.author}</div>
+    </div>
+   </div>
+   <div class="income">
+    <strong class:list={{prize:!!w.award}}>{w.proof}{w.award?' · '+w.award:''}</strong>
+    <p>{w.note}</p>
+   </div>
+   <div class="sources">
+    {w.links.map(([label,link])=><a href={link} target="_blank" rel="noopener">{label}<ArrowUpRight size={13}/></a>)}
+    {w.date!==checkedOn&&<time>{w.date}</time>}
+   </div>
+   <a class="breakdown" href={url('projects/'+w.id+'/')}>项目拆解与 AI 指令 →</a>
+  </article>)}
+ </div>
+ <div class="status" aria-live="polite">
+  <span></span>
+  <button class="expand">查看更多<ChevronDown size={15}/></button>
+  <button class="reset" hidden>清除筛选</button>
+ </div>
+ <div class="pending" hidden>
+  <h3>抖音小站 · 待核实</h3>
+  <p>《开启你的爽文剧本》和《寻找迷雾中的凶手》见于报道。尚未核实原作者、作品互动量和变现方式，两条线索均未计入热门作品。</p>
+  <a href={douyin.example[2]} target="_blank" rel="noopener">查看报道 <ArrowUpRight size={14}/></a>
+ </div>
+</section>
+<script>
+ const root=document.querySelector<HTMLElement>('#popular')!;
+ const tabs=Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-site]'));
+ const cards=Array.from(root.querySelectorAll<HTMLElement>('article'));
+ const input=root.querySelector('input')!;
+ const select=root.querySelector('select')!;
+ const more=root.querySelector<HTMLButtonElement>('.expand')!;
+ const reset=root.querySelector<HTMLButtonElement>('.reset')!;
+ const summary=root.querySelector<HTMLElement>('.status span')!;
+ const pending=root.querySelector<HTMLElement>('.pending')!;
+ let site='全部',limit=6;
+ function refresh(){
+  const words=input.value.trim().toLowerCase().split(/\s+/);
+  const waiting=site==='抖音小站';
+  pending.hidden=!waiting;
+  input.disabled=select.disabled=waiting;
+  let total=0;
+  for(const card of cards){
+   const match=(site==='全部'||site===card.dataset.site)&&(!select.value||select.value===card.dataset.proof)&&words.every(word=>card.dataset.key!.includes(word));
+   if(match)total++;
+   card.hidden=!match||total>limit;
+  }
+  for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.site===site));
+  more.hidden=total<=limit;
+  reset.hidden=site==='全部'&&!input.value&&!select.value;
+  summary.textContent=waiting?'暂无核实作品':total?'已显示 '+Math.min(limit,total)+' / '+total+' 个作品':'没有匹配的作品';
+ }
+ function filter(){limit=6;refresh()}
+ tabs.forEach(tab=>tab.onclick=()=>{
+   site=tab.dataset.site!;
+   if(site==='抖音小站'){input.value='';select.value=''}
+   filter()
+ });
+ input.oninput=select.onchange=filter;
+ reset.onclick=()=>{site='全部';input.value='';select.value='';filter()};
+ more.onclick=()=>{limit+=6;refresh()};
+ root.querySelectorAll('img').forEach(img=>{
+   function hide(){img.parentElement!.hidden=true}
+   img.addEventListener('error',hide,{once:true});
+   if(img.complete&&!img.naturalWidth)hide();
+ });
+ refresh();
+</script>
+<style>
+#popular{margin:35px 0 44px}
+.heading,.filters-row,.tools-row,.switches,.status,.status button,.sources,.sources a,.top,.meta,h2,label,summary,.pending a{display:flex;align-items:center;gap:9px}
+.heading,.filters-row{justify-content:space-between;flex-wrap:wrap}
+h2{font-size:23px;letter-spacing:-.5px}
+h2 svg,.sources a,.pending a,.status button{color:var(--blue)}
+h2 span{background:#edf3ff;color:#2355c8;font-size:13px;border-radius:8px;padding:4px 8px}
+small,.gallery-note,.rules,.status,.pending{color:var(--muted);font-size:13px;line-height:1.6}
+.gallery-note{font-size:14px;margin:8px 0 18px}
+.switches{gap:4px;flex-wrap:wrap}
+.switches button{padding:9px 13px;color:#485872;border-radius:24px;font-size:14px}
+.switches span{font-size:12px;margin-left:5px}
+.switches button:hover{background:#eff4ff}
+.switches button[aria-pressed=true]{background:var(--blue);color:white;box-shadow:0 3px 8px #235af123}
+label,select{border:1px solid #dce4f1;background:white;color:var(--muted);padding:0 12px;border-radius:22px;font-size:13px;height:38px;min-width:0}
+select{cursor:pointer}
+input{width:152px;outline:none;border:none;min-width:0;color:var(--ink)}
+label:focus-within{border-color:var(--blue)}
+.tools-row:has(:disabled){display:none}
+.rules{margin:15px 0}
+summary{width:fit-content;cursor:pointer;gap:6px}
+.rules[open]{padding:13px 18px;background:#f4f8ff;border-radius:12px}
+.rules[open] summary svg:last-child{transform:rotate(180deg)}
+.rules a{color:var(--blue);text-decoration:underline}
+.rules p,.pending p{margin-top:7px}
+.works{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+article{display:flex;flex-direction:column;padding:18px;background:white;border:1px solid #dfe6f1;border-radius:17px;box-shadow:0 3px 12px #172d5906}
+article:hover{border-color:#c1d2f5;box-shadow:0 6px 18px #172d590c}
+.top{gap:14px;min-height:82px}
+.poster{flex:none;display:grid;place-items:center;width:29%;border-radius:10px;overflow:hidden;background:#f6f8fc}
+.poster img{width:100%;height:82px;object-fit:contain}
+.identity{min-width:0;overflow-wrap:anywhere}
+h3{font-size:17px;letter-spacing:-.35px;margin:6px 0;line-height:1.45}
+.meta,.by{font-size:12px;color:var(--muted)}
+.meta{color:#067394;font-weight:550;gap:6px;flex-wrap:wrap}
+.meta.red{color:#b12f51}
+i{width:3px;height:3px;background:currentColor;border-radius:50%}
+.income{margin:15px 0 12px;background:#f6f8fc;border-radius:11px;padding:12px 14px;flex:1}
+strong{font-size:12px;color:#475c8b}
+strong.prize{color:#955318}
+.income p{color:#42526b;margin-top:5px;font-size:13px;line-height:1.7}
+.breakdown{color:var(--blue);font-size:14px;font-weight:600;padding-top:12px;border-top:1px solid var(--line);margin-top:10px}
+.sources{gap:6px 15px;flex-wrap:wrap;font-size:13px}
+.sources a,.pending a{gap:3px;padding:3px 0;width:fit-content}
+.sources time{margin-left:auto;color:var(--muted);font-size:11px}
+a:hover{color:var(--blue);text-decoration:underline}
+.status{justify-content:center;margin-top:18px;gap:16px;flex-wrap:wrap}
+.expand{border:1px solid #d3dff5;padding:8px 17px;border-radius:22px}
+.expand:hover{background:#eff4ff}
+.pending{padding:18px 22px;background:#f5f8fe;border-radius:14px;margin-top:15px}
+.pending a{margin-top:6px}
+@media(max-width:1100px){.works{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .works{grid-template-columns:1fr;gap:13px}.tools-row{width:100%}label{flex:1}input{width:100%;font-size:16px}input::placeholder{font-size:13px}
+ h2{font-size:20px}small{font-size:11px}.switches{gap:4px}.switches button{font-size:13px;padding:8px}
+ .switches span{display:none}#popular{margin:25px 0 32px}article{padding:15px}.top{gap:10px}
+}
+</style>

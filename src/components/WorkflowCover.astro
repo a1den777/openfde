@@ -1,0 +1,27 @@
+---
+import {coverFor} from '../workflow-covers.mjs';
+const {item,eager=false,detail=false}=Astro.props;
+const cover=coverFor(item);
+const wide=['wechat-draft','meeting-tasks','rss','video-notes'].includes(item.id);
+---
+{cover&&<div class:list={['source-picture',{detail,wide}]}>
+ <img data-glass-skip alt={cover.label} title={'图源 · '+cover.label} src={cover.src} loading={eager?'eager':'lazy'} referrerpolicy="no-referrer"/>
+ {detail&&<a href={cover.source} target="_blank" rel="noopener">图源 · {cover.label} ↗</a>}
+</div>}
+<script>
+ document.querySelectorAll<HTMLImageElement>('.source-picture img').forEach(img=>{
+  function hide(){img.parentElement!.hidden=true}
+  img.addEventListener('error',hide,{once:true});
+  if(img.complete&&!img.naturalWidth)hide();
+ });
+</script>
+<style>
+.source-picture{border-bottom:1px solid var(--line)}
+img{display:block;width:100%;aspect-ratio:2;object-fit:contain;background:#f3f6fb}
+a{display:block;font-size:12px;color:var(--muted);padding:9px 16px;line-height:1.4}
+.wide:not(.detail) img{aspect-ratio:16/9;object-fit:cover}
+.detail{border:0;margin-bottom:20px}
+.detail img{max-height:440px;aspect-ratio:auto;border:1px solid var(--line);border-radius:12px}
+.detail a{padding:9px 0;width:fit-content}
+.detail a:hover{color:var(--blue);text-decoration:underline}
+</style>

@@ -1,50 +1,78 @@
 ---
+import {projects} from '../../reproduce/projects.mjs';
 import Layout from '../../components/Layout.astro';
 import Flow from '../../components/Flow.astro';
+import WorkflowCover from '../../components/WorkflowCover.astro';
+import {coverFor} from '../../workflow-covers.mjs';
+import Handoff from '../../components/Handoff.astro';
+import {TaskNotifications} from '../../components/TaskButton';
 import {workflows} from '../../workflows.mjs';
-import {url} from '../../data';
+import {issueDraft,url} from '../../data';
+import {sourceType,status} from '../../solutions.mjs';
 import {ArrowLeft,ArrowUpRight,ArrowRight,Copy,ClipboardCheck} from 'lucide-astro';
 export function getStaticPaths(){
- return workflows.map((item,i)=>({params:{id:item.id},props:{item,next:workflows[(i+1)%workflows.length]}}));
+ return workflows.map(item=>{
+  const group=workflows.filter(w=>w.category===item.category);
+  return {params:{id:item.id},props:{item,next:group[(group.indexOf(item)+1)%group.length]}};
+ });
 }
 const {item:w,next}=Astro.props;
+const feedback=issueDraft('[复现反馈] '+w.title,['方案编号 '+w.id,'使用的工具和版本','实际输入（脱敏）','得到的结果或报错','需要改进的地方'].join('\n\n'));
+const replay=projects.find(p=>p.origin===w.id);
 ---
-<Layout title={w.title} desc={w.about} active="workflows/">
+<Layout title={w.title} desc={w.about} active="interactive/" cover={coverFor(w)?.src}>
  <div class="wrap reading">
-  <a class="back" href={url('workflows/')}><ArrowLeft size={16}/>AI 工作流</a>
+  <div class="trail"><a class="back" href={url('workflows/')}><ArrowLeft size={16}/>AI 工作流</a> / <a href={url('workflows/?category='+encodeURIComponent(w.category))}>{w.category}</a></div>
+  {replay&&<p style="margin:14px 0;color:var(--blue);font-size:15px"><a href={url('reproduce/'+replay.id+'/')}>查看实测改编 · {replay.title} →</a></p>}
+  <div class:list={['overview',{'text-only':!coverFor(w)}]}>
+   <div class="lead-copy">
+    <div class="context"><span>{sourceType(w)}</span>{w.role}<i></i>{status}</div>
+    <h1>{w.title}</h1>
+    <p class="subtitle">{w.about}</p>
+    <div class="handover">
+     <Handoff item={w} detail/>
+     <p>复制后粘贴到 AI 助手，或先<a class="inline" href="#prompt">填入素材</a>。</p>
+     <a class="mobile-origin" href={w.links[0][1]} target="_blank" rel="noopener">{w.tool} · 原始出处 <ArrowUpRight size={15}/></a>
+    </div>
+   </div>
+   <WorkflowCover item={w} detail eager/>
+  </div>
   <div class="split">
    <article>
-    <div class="eyebrow">{w.category} / {w.role}</div>
-    <h1>{w.title}</h1><p class="subtitle">{w.about}</p>
-    <div class="diagram"><Flow item={w}/></div>
-    <h2>操作步骤</h2>
-    <p class="muted">OpenFDE 根据公开资料改编，下面的示例用于演示。</p>
-    <ol>{w.steps.map(([name,body],i)=><li><b>0{i+1}</b><div><h3>{name}</h3><p>{body}</p></div></li>)}</ol>
-    <h2>看一个例子</h2>
-    <div class="example">{[['输入素材',w.sample],['期望输出',w.result]].map(([name,body])=><section><strong>{name}</strong><p>{body}</p></section>)}</div>
+    <div class="sample-head"><h2>输入和产出</h2><span>模拟示例</span></div>
+    <div class="example">{[['输入素材',w.sample],['预期产出',w.result]].map(([name,body])=><section><strong>{name}</strong><p>{body}</p></section>)}</div>
     {w.related&&<a class="back more-info" href={url(w.related[1])}>{w.related[0]}<ArrowRight size={16}/></a>}
+    <h2>操作步骤</h2>
+    <div class="diagram"><Flow item={w}/></div>
+    <p class="muted">OpenFDE 参考<a class="inline" href="#sources">{w.author} · {w.tool}</a> 整理，以下为独立改编示例。</p>
+    <ol>{w.steps.map(([name,body],i)=><li><b>0{i+1}</b><div><h3>{name}</h3><p>{body}</p></div></li>)}</ol>
     <div id="prompt" class="panel">
      <h2>可复用提示词</h2>
      <p id="instructions">{w.prompt}</p>
      <label for="materials">替换成自己的素材（选填）</label>
      <textarea id="materials" rows="4" maxlength="30000" placeholder="贴入脱敏内容，或留空复制模板。"></textarea>
-     <div class="buttons"><button type="button" class="btn"><Copy size={16}/><span aria-live="polite">复制提示词</span></button><button class="fill" type="button">填入示例</button><button class="clear" type="button" hidden>清空</button></div>
+     <div class="buttons"><button type="button" class="btn light"><Copy size={16}/><span aria-live="polite">仅复制提示词</span></button><button class="fill" type="button">填入示例</button><button class="clear" type="button" hidden>清空</button></div>
+     <Handoff item={w} detail/>
      <textarea class="manual" rows="5" readonly hidden aria-label="请手动复制完整提示词"></textarea>
      <p class="muted">仅在当前页面拼接文本。复制后粘贴到你常用的 AI 工具中运行。</p>
     </div>
     <div class="verify"><ClipboardCheck size={20}/><div><strong>怎么验收</strong><p>{w.check}</p></div></div>
-    <a href={url('workflows/'+next.id+'/')} class="next">下一条 · {next.title}<ArrowRight size={18}/></a>
+    {next.id!==w.id&&<a href={url('workflows/'+next.id+'/')} class="next">同类方案 · {next.title}<ArrowRight size={18}/></a>}
    </article>
-   <aside class="panel">
+   <aside id="sources" class="panel">
     <span class="source">工具与出处</span>
     <h2>{w.tool}</h2>
     <div class="author">{w.author} · {w.account}</div>
     <p>{w.reference}</p>
+    {w.skills?.length&&<div class="skill-list">{w.skills.map(skill=><code>{skill}</code>)}</div>}
     {w.links.map(([name,link])=><a href={link} rel="noopener" target="_blank">{name}<ArrowUpRight size={15}/></a>)}
+    {w.attribution&&<p class="attribution">{w.attribution}</p>}
     <a href="#prompt" class="btn light">使用提示词 <ArrowRight size={16}/></a>
+    <a class="feedback" href={feedback} target="_blank" rel="noopener">提交复现反馈 <ArrowUpRight size={15}/></a>
    </aside>
   </div>
  </div>
+ <TaskNotifications client:load/>
 </Layout>
 <script>
  const box=document.querySelector<HTMLTextAreaElement>('#materials')!;
@@ -56,11 +84,11 @@ const {item:w,next}=Astro.props;
  let timer:number;
  function update(){
   reset.hidden=!box.value;fill.hidden=!!box.value;manual.hidden=true;
-  state.textContent=box.value.trim()?'复制指令与素材':'复制提示词';
+  state.textContent=box.value.trim()?'复制简版与素材':'仅复制提示词';
  }
  box.oninput=update;
- fill.onclick=()=>{box.value=document.querySelector('.example p')!.textContent!;update()};
- reset.onclick=()=>{box.value='';update();box.focus()};
+ fill.onclick=()=>{box.value=document.querySelector('.example p')!.textContent!;box.dispatchEvent(new Event('input'))};
+ reset.onclick=()=>{box.value='';box.dispatchEvent(new Event('input'));box.focus()};
  copy.onclick=async()=>{
   const output=document.querySelector('#instructions')!.textContent+'\n\n素材\n'+(box.value.trim()||'【在这里粘贴脱敏素材】');
   clearTimeout(timer);
@@ -70,17 +98,40 @@ const {item:w,next}=Astro.props;
  update();
 </script>
 <style>
-.reading{max-width:1100px;padding:38px 0 84px}
+.reading{padding:24px 0 84px}
+.overview{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:5%;padding:28px 0 32px;border-bottom:1px solid var(--line)}
+.overview.text-only,.overview:has(:global(.source-picture[hidden])){grid-template-columns:minmax(0,820px)}
+.mobile-origin{display:none}
+@media(max-width:740px){.mobile-origin{display:inline-flex;align-items:center;gap:4px;color:var(--blue);font-size:14px;min-height:32px}}
+.context,.sample-head,.skill-list{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.context{color:var(--muted);font-size:13px}
+.context i{width:3px;height:3px;border-radius:50%;background:#90a1bd}
+.context span,.sample-head span,.skill-list code{padding:5px 10px;border-radius:7px;font-size:12px;background:#edf4ff;font-weight:550;color:#2157d2}
+.sample-head{margin-bottom:16px}
+.sample-head h2{margin:0}
+.sample-head span{background:#f3f5f9;color:#62718b}
+.skill-list{gap:6px;margin-bottom:16px}
+.skill-list code{overflow-wrap:anywhere;font-family:'IBM Plex Mono',monospace;font-weight:500}
+.overview :global(.source-picture.detail){margin:0;min-width:0}
+.overview :global(.source-picture.detail img){width:100%;aspect-ratio:1.86;background:#f5f8fc}
+.overview :global(.source-picture.detail a){padding:9px 0 0}
+aside a.feedback{margin:18px auto 0}
+aside{overflow-wrap:anywhere}
+@media(max-width:740px){.overview{grid-template-columns:minmax(0,1fr);gap:22px;padding:20px 0}.context{gap:9px;font-size:12px}.reading .handover{margin:15px 0 0}.overview .subtitle{margin-top:9px}}
+@media(min-width:741px) and (max-width:980px){.overview{gap:22px;grid-template-columns:1.3fr 1fr}.overview h1{font-size:26px}}
+.trail{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
+.trail a:hover{text-decoration:underline}
 .back,.next,aside a,.buttons,.verify{display:flex;align-items:center;gap:8px}
 .back,.next,aside a{font-size:14px;color:var(--blue);width:fit-content}
-.split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:62px;margin-top:34px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:48px;margin-top:32px}
 h1{font-size:clamp(29px,3vw,39px);line-height:1.4;letter-spacing:-1px;margin-top:13px;text-wrap:balance}
-p{line-height:1.9;color:#384862}.diagram{border-radius:14px;overflow:hidden;margin:26px 0 34px}
+p{line-height:1.9;color:#384862}.diagram{border-radius:14px;overflow:hidden;margin:16px 0}
 h2{font-size:24px;margin:32px 0 12px}
 .muted,.author{font-size:14px;color:var(--muted)}
 ol{padding:0;list-style:none}li{display:flex;gap:15px;margin:24px 0}li b{color:var(--blue);font:500 15px 'IBM Plex Mono';padding-top:3px}
 li h3{font-size:18px;margin:0 0 6px}
-aside{align-self:start;padding:24px;position:sticky;top:22px}
+aside{align-self:start;padding:24px;background:linear-gradient(150deg,#f5f9ff,#fff 55%);border-radius:18px}
+@media(min-width:901px) and (min-height:870px){aside{position:sticky;top:104px}}
 .source{font-size:14px;color:var(--blue);font-weight:600}
 aside h2{margin:20px 0 6px;font-size:23px}
 aside p{margin:18px 0;font-size:14px}
@@ -101,4 +152,9 @@ textarea{width:100%;padding:14px;font:inherit;font-size:15px;line-height:1.7;bor
 .next{margin-top:26px}
 @media(max-width:900px){.split{gap:24px;grid-template-columns:minmax(0,1fr) 255px}aside{padding:18px}}
 @media(max-width:740px){.split{grid-template-columns:minmax(0,1fr);margin-top:25px}.reading{padding-top:26px}aside{position:static}#prompt{padding:18px}.buttons{gap:12px}}
+.handover{margin:24px 0 0}
+.handover p,.attribution{font-size:13px;color:var(--muted);margin:10px 0}
+.attribution{border-top:1px solid var(--line);padding-top:13px}
+#sources{scroll-margin:20px}
+#prompt .muted{margin-top:10px}
 </style>

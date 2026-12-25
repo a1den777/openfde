@@ -1,40 +1,92 @@
 ---
-import {ArrowRight,MessagesSquare,ArrowUpRight,BookOpen} from 'lucide-astro';
+import {ArrowRight,ArrowUpRight,Sparkles,MessagesSquare,BookOpen} from 'lucide-astro';
 import Layout from '../components/Layout.astro';
-import Card from '../components/Card.astro';
-import Stack from '../components/Stack.astro';
-import Flow from '../components/Flow.astro';
+import InspirationFeed from '../components/InspirationFeed';
+import {Ticket,Clapperboard,ListVideo,MailCheck,CalendarRange} from 'lucide-astro';
+import {projects} from '../reproduce/projects.mjs';
+const icons={travel:Ticket,shots:Clapperboard,chapters:ListVideo,inquiries:MailCheck,timeline:CalendarRange};
+import Discover from '../components/Discover.astro';
+import Platforms from '../components/Platforms.astro';
+import {Blocks} from 'lucide-astro';
+import SolutionCard from '../components/SolutionCard.astro';
+import {TaskNotifications} from '../components/TaskButton';
 import {workflows} from '../workflows.mjs';
-import {cases,url,research} from '../data';
+import {featuredIds} from '../solutions.mjs';
+import {url,research} from '../data';
+import {opportunities} from '../opportunities';
+import {inspirations,scenes,submitWork} from '../community/inspirations';
 ---
 <Layout>
-<section class="hero">
- <div class="wrap intro">
-  <div class="lead">
-   <div class="eyebrow">Forward Deployed Engineering</div>
-   <h1>Open<span>FDE</span></h1>
-   <h2>企业 AI 落地实践社区</h2>
-   <p>拆解企业案例，分享一人公司与独立创作者的 AI 工作流。</p>
-   <div class="actions">
-    <a href={url('cases/')} class="btn">探索案例<ArrowRight size={18}/></a>
-    <a href={url('community/')} class="btn light"><MessagesSquare size={18}/>进入社区</a>
+ <Discover/>
+ <div class="wrap home">
+  <section class="plan">
+   <div class="section-heading">
+    <h2>100 个 AI 创意复现计划</h2>
+    <a href={url('reproduce/')}>复现库 · 已实测 {projects.length} 个 <ArrowRight size={16}/></a>
    </div>
-  </div>
-  <Stack/>
+   <div class="starters">{projects.slice(0,5).map(p=>{
+    const Icon=icons[p.id]||Sparkles;
+    return <a href={url('reproduce/'+p.id+'/')}><span><Icon size={18}/>AI × {p.topic}</span><strong>{p.short}</strong><small>{p.format} ↗</small></a>
+   })}</div>
+  </section>
+  <section>
+   <InspirationFeed client:load compact items={inspirations.slice(0,4)} scenes={scenes} base={url('community/')} submission={submitWork}/>
+  </section>
+  <section id="interactive">
+   <div class="section-heading"><h2><Blocks size={24}/>创作平台</h2><a href={url('interactive/')}>探索 AI 创业<ArrowRight size={16}/></a></div>
+   <Platforms compact/>
+  </section>
+  <section>
+   <div class="section-heading">
+    <h2><Sparkles size={24}/>OPC 工作流</h2>
+    <a href={url('workflows/')}>全部 {workflows.length} 个工作流<ArrowRight size={16}/></a>
+   </div>
+   <div class="cards" data-view="flows">
+    {featuredIds.map(id=><SolutionCard item={workflows.find(w=>w.id===id)} eager featured/>)}
+   </div>
+  </section>
+  <section class="lower">
+   <div>
+    <div class="section-heading"><h2><MessagesSquare size={24}/>机会广场</h2><a href={url('opportunities/')}>全部机会<ArrowRight size={16}/></a></div>
+    <div class="needs">{opportunities.slice(0,3).map(n=><a href={url('opportunities/#'+n.id)}><small>{n.category}</small><span>{n.title}</span><ArrowUpRight size={17}/></a>)}</div>
+   </div>
+   <a class="careers" href={url('research/')}>
+    <div><BookOpen size={18}/>FDE 职业观察</div>
+    <h2>{research}</h2>
+    <span>阅读岗位分析 <ArrowRight size={16}/></span>
+   </a>
+  </section>
  </div>
-</section>
-<section class="wrap section">
- <div class="row"><h2>精选案例</h2><a href={url('cases/')}>查看全部<ArrowRight size={17}/></a></div>
- <div class="cards">{cases.map(item=><Card item={item}/>)}</div>
-</section>
-<section class="wrap section">
- <div class="row"><h2>AI 工作流</h2><a href={url('workflows/')}>查看全部<ArrowRight size={17}/></a></div>
- <div class="cards">{workflows.slice(0,3).map(w=>
-  <a class="card" href={url('workflows/'+w.id+'/')}><Flow item={w}/><div class="copy"><h3>{w.title}<ArrowUpRight size={19}/></h3><p>{w.about}</p></div></a>
- )}</div>
-</section>
-<section class="wrap more">
- <a href={url('research/')}><div class="kicker"><BookOpen size={19}/>研究文章<ArrowUpRight size={21}/></div><h3>{research}</h3><p>从公开岗位的验收标准看，五类前线部署工程师分别交付什么。</p></a>
- <a href={url('community/#anker')}><div class="kicker"><MessagesSquare size={19}/>社区讨论<ArrowUpRight size={21}/></div><h3>同一个人用两种语言催单，客服该补发几次？</h3><p>围绕安克创新的案例，讨论多语言工单去重、人工复核与验收方式。</p></a>
-</section>
+ <TaskNotifications client:load/>
 </Layout>
+<style>
+.plan .section-heading{flex-wrap:wrap}
+.starters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.starters a{display:grid;gap:8px;border:1px solid #dfe8fa;border-radius:16px;padding:20px;background:linear-gradient(120deg,#fff,#f2f7ff)}
+.starters a:hover{transform:translateY(-3px);box-shadow:0 10px 25px #285bb915;border-color:#adc4ff}
+.starters span{display:flex;align-items:center;gap:7px;color:var(--blue);font-size:13px;font-weight:600}
+.starters strong{font-size:19px;margin-top:6px}
+.starters small{font-size:13px;color:var(--muted)}
+@media(max-width:850px){.starters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.starters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.starters a{padding:14px}.starters strong{font-size:17px}.starters small{font-size:12px}.starters a:last-child{grid-column:1/-1;grid-template-columns:1fr 1fr;align-items:center}.starters a:last-child strong{grid-row:2}.starters a:last-child small{grid-row:2;text-align:right}}
+.home{padding:4px 0 70px}
+section+section{margin-top:50px}
+.section-heading,h2,.section-heading a,.needs a,.careers div,.careers span{display:flex;align-items:center;gap:9px}
+.section-heading{margin-bottom:21px;justify-content:space-between}
+h2{font-size:25px;line-height:1.45;letter-spacing:-.65px;font-weight:700}
+h2 svg{color:var(--blue)}
+.section-heading a,.careers span{font-size:14px;color:var(--blue);font-weight:550}
+.section-heading a:hover,.careers:hover span{gap:14px}
+.lower{display:grid;grid-template-columns:1.65fr 1fr;gap:38px}
+.needs{border-block:1px solid var(--line)}
+.needs a{padding:19px 0;gap:14px;font-size:16px;line-height:1.6;font-weight:500}
+.needs a+a{border-top:1px solid var(--line)}
+.needs a:hover{color:var(--blue)}
+.needs small{font-size:12px;color:#2a59ba;background:#eff5ff;padding:4px 9px;border-radius:6px;flex:none}
+.needs svg{margin-left:auto;flex:none}
+.careers{display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:30px;border:1px solid #d9e6ff;border-radius:18px;background:radial-gradient(#2861e316 .8px,transparent 1px) 0 0/18px 18px,linear-gradient(125deg,#f9fcff,#eaf2ff)}
+.careers div{font-size:14px;color:#315eb9}
+.careers h2{text-wrap:pretty}
+@media(min-width:681px) and (max-width:880px){.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.home{width:94%}.lower{gap:20px}h2{font-size:21px}}
+@media(max-width:680px){.home{padding-bottom:40px}.cards{gap:16px}.lower{grid-template-columns:1fr;gap:26px}h2{font-size:21px}.section-heading{margin-bottom:15px}.section-heading a{font-size:13px;gap:5px}section+section{margin-top:32px}.needs a{font-size:14px;gap:9px}.careers{padding:22px}}
+</style>

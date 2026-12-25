@@ -1,32 +1,51 @@
 # OpenFDE
 
-[访问网站](https://a1den777.github.io/openfde/) · [案例库](https://a1den777.github.io/openfde/cases/) · [AI 工作流](https://a1den777.github.io/openfde/workflows/) · [社区话题](https://a1den777.github.io/openfde/community/)
+[访问网站](https://a1den777.github.io/openfde/) · [复现库](src/pages/reproduce/index.astro) · [作品广场](https://a1den777.github.io/openfde/community/) · [AI 创业](https://a1den777.github.io/openfde/interactive/) · [机会广场](https://a1den777.github.io/openfde/opportunities/) · [AI 工作流](https://a1den777.github.io/openfde/workflows/)
 
-一个关注中国企业 AI 落地的前线部署工程实践社区。我们从公开案例里找出值得讨论的交付问题，邀请工程师与业务团队分享自己的判断。
+OpenFDE 是一个开源的 AI 创意复现平台。看真实模型输出，换成自己的素材，带走能用的文件。
 
-## 从这里开始
+## 100 个 AI 创意复现计划
 
-| 企业 | 想验证的问题 | 实践材料 |
-| --- | --- | --- |
-| 安克创新 | 如何判断邮件该自动回复还是转人工？ | [客服工单拆解](src/articles/cases/anker.md) |
-| 广州酒家 | 什么情况下多买一盒反而更便宜？ | [团购报价分析](src/articles/cases/guangzhou.md) |
-| 日月重工 | 库存、预留和在途数量怎么区分？ | [物料流转练习](src/articles/cases/riyue.md) |
+第一批有旅行纪念票、小说六格分镜、字幕转教程、询盘分流和周报时间轴。每个项目说明借鉴的原作、测试范围和生成偏差。使用自编样例，实测的是文字处理环节。浏览器不会自动向模型发送素材。
+
+- 在 `/reproduce/` 打开项目，可直接修改实测结果或复制指令给你使用的模型，粘贴 JSON 后校验和导出。
+- 下载复现包并解压，用 Node.js 22 在解压目录执行 `node run.mjs --example` 重放样例。准备本地 Ollama 和 deepseek-r1:8b 后，可用 `node run.mjs input.txt` 处理自己的素材。两个命令都会覆盖 output 中的同名文件。
+- 贡献者在 [projects.mjs](src/reproduce/projects.mjs) 维护来源和样例。`npm run reproduce -- travel` 会用本地 Ollama 重跑指定样例，更新 [实测记录](src/reproduce/results)。省略项目编号将重跑全部。发布前请人工核对结果并同步更新 [复现评价](src/reproduce/library.ts)。
+- `npm test` 校验记录与导出规则。先执行 `npm run build`，再运行 `npm run check:site`，在独立目录解压重放每个包并用本机 Chrome 检查页面。
+
+## 作品广场
+
+[社区数据](src/community/inspirations.ts) 汇集作品、图文用法和工作流。可以按内容形式、场景和复用方式筛选，点击「拿走指令」复制任务书，或用「改成我的」补充改编目标。网页只在本地拼接指令。投稿和创作挑战通过 GitHub Issues 收集，经人工核实后收录。
+
+[AI 作品与用法](src/community/showcase.mjs) 分别记录作者、原帖、体验或示例入口、原图地址和图片出处。图文案例的署名与原帖链接依据 [PicoTrex 示例集](https://github.com/PicoTrex/Awesome-Nano-Banana-images) 整理。新增内容时请给出能追溯的来源，使用源站原图，明确标注复用条件。复用步骤和改写指令由 OpenFDE 独立整理。
+
+书签保存在当前浏览器。进入「我的收藏」可导出 Markdown，或分享当前筛选结果的链接。链接只包含作品编号，不包含改编草稿。
 
 [国内外 FDE 招聘观察](src/articles/research.md) 从交付内容和验收方式比较不同岗位。查找招聘信息可以直接访问 [人人都是 FDE](https://www.woshifde.com/jobs) 和 [FDE Times](https://fdetimes.net/zh/)。
 
+## AI 创业
+
+[作品库](src/popular.mjs) 记录原作、作者、热度和变现依据。[项目拆解](src/projects.ts) 按作品 ID 添加原创原型建议、难度和参考项目，构建时生成详情页与 AI 指令。新增作品时请同步补齐这两处数据，区分奖金、获奖记录和未经验证的商业假设。
+
 ## AI 工作流
 
-面向一人公司（OPC）、独立创作者和个人服务者。首批整理了长文转图文、录播转教程、客户跟进、个人知识库、RSS 选题和询盘分流。站内可按工具、创作者或用途筛选。提示词在浏览器内拼接，素材不会发送到服务器。实际模型调用由读者在自己的工具中完成。
+面向一人公司（OPC）、独立创作者和个人服务者。内容覆盖小说续写、六格分镜、公众号配图、小红书连载、长文转图文、录播转教程、客户跟进、个人知识库、RSS 选题和询盘分流。
 
-在 [工作流目录](src/workflows.mjs) 中添加条目即可同步生成详情页、搜索结果和 Markdown 合集。请给出原作者与可直接阅读的出处，区分公开事实和自己的改编，补上脱敏输入、预期输出与验收标准。构建后合集位于 `dist/workflows/openfde.md`。
+在首页搜索灵感、项目、工作流和机会，或按使用场景和资料类型筛选。首页精选由 [solutions.mjs](src/solutions.mjs) 中的 `featuredIds` 配置。卡片只使用[来源原图](src/workflow-covers.mjs)，无图或加载失败时显示文字。预览中的输入和产出都是模拟示例，收录状态与独立复现分开标注。
 
-## 参与社区话题
+选一条工作流，点击「交给 AI」，粘贴到常用助手。指令包含操作步骤、交付要求、验收标准和原始出处。在详情页填入素材后，复制时会附上该素材。网页仅在本地拼接文字，不调用模型、安装第三方技能或发布内容。
 
-社区页提供[四组话题文案](public/share/captions.txt)和 [1080 × 1440 配图](public/share/)。欢迎带着原文出处和你的判断发起讨论。可直接通过 GitHub Issue 贡献选题，在公开内容中保留案例与假设的区分。
+需要让智能体自行选择时，可以给它[工作流索引](https://a1den777.github.io/openfde/workflows/index.json)，按输入和预期输出筛选，再读取对应的 `task` 链接。无法联网的助手可以直接使用下载的 Markdown 任务书。任务书由 OpenFDE 独立编写，原项目及文章归原作者所有。
 
-社区目前为静态话题页。若已有交流渠道，将 GitHub Actions 仓库变量 `PUBLIC_COMMUNITY_URL` 设为其公开 HTTPS 地址，重新部署后网页会显示外部讨论入口。未配置时隐藏该入口。站点无需后端、账号或数据库。
+在 [工作流目录](src/workflows.mjs) 或 [创作工作流](src/creator-flows.mjs) 添加条目即可同步生成详情页、搜索结果、任务书和 Markdown 合集。请给出原作者与可直接阅读的出处，区分公开事实和自己的改编，补上脱敏输入、预期输出与验收标准。构建后合集位于 `dist/workflows/openfde.md`。
 
-话题编辑入口是 `src/community/topics.mjs`。修改后依次执行 `npm run build`、`npm run posters`、`npm test` 和 `npm run build`。生成海报使用本地 Chrome 与首页插图，生成的文件随仓库提交。发布前请检查中文排版。
+## 机会广场
+
+[机会列表](src/opportunities.ts) 收录带出处的需求、悬赏与外包、创作激励和合作渠道。根据原站标注发布日期或参与期限，区分项目与常设平台。条目由人工维护，参与前请核对原帖的最新状态。
+
+## 求职话题
+
+求职讨论和分享海报保留在职业研究页，文案在 `src/community/topics.mjs`。修改后依次执行 `npm run build`、`npm run posters`、`npm test` 和 `npm run build`。
 
 ## 本地运行
 
@@ -48,14 +67,19 @@ npm run dev
 
 一个带有预期结果的失败样例就可以成为贡献。可参考[投稿模板](public/contribute.md)，通过 Issue 提交选题或通过 Pull Request 修改内容。企业事实需注明公开出处，推演和模拟数据单独标注。请不要上传客户原件、联系人信息、访问密钥或未经授权的内部材料。
 
-- 案例正文位于 `src/articles/cases/<id>.md`。在 `src/data.ts` 的 cases 数组中添加同名 id、标题、来源、行业和标签，案例库与搜索会同步更新。封面绘制逻辑在 `src/components/Cover.astro`。
 - 研究正文位于 `src/articles/research.md`。修改标题时同步更新 `src/data.ts` 中的 research。
-- 外部资源收录在 `src/data.ts` 的 resources 数组中。岗位信息由原网站维护。
+- 网站索引位于 [src/resources.mjs](src/resources.mjs)。新增网站时填写名称、用途与直达链接，可选用原站图标。资源导航和全站搜索共用同一份索引。常用网站只保存在当前浏览器。
+
+## 液态玻璃交互
+
+导航、站内搜索、手机菜单和工作流控件通过 Astro 的 React 集成加载。组件源码取自 [Liquid Glass UI](https://liquidglass.onemorethink.dev/docs)，保存在 `src/components/liquid-glass/`，参见 [MIT 许可](public/liquid-glass-LICENSE.txt)。样式调整在 `src/glass.css` 及调用组件中完成。外链原图保留在文章和卡片中，不参与玻璃折射。
+
+工作流的分类和视图支持方向键，站内搜索可按 Ctrl / ⌘ + K 打开。浏览器不支持 WebGL2 时，控件使用 CSS 显示，搜索和复制仍可用。
 
 ## 发布到 GitHub Pages
 
 将项目文件推送到自己的 GitHub 仓库，在 Settings → Pages → Build and deployment 中选择 GitHub Actions。进入 Actions → Publish OpenFDE，选择 Run workflow 并在 main 分支运行一次。此后推送到 main 会自动运行测试、构建和部署。
 
-工作流读取 Pages 的域名、基础路径与当前 GitHub 仓库地址，同时启用关于页的源码与投稿链接。通过 GitHub Issues 接收投稿需要在仓库中开启 Issues。没有仓库地址的本地构建仅显示可下载的投稿模板。
+工作流读取 Pages 的域名、基础路径与当前 GitHub 仓库地址，同时启用关于页的源码与投稿链接。通过 GitHub Issues 接收投稿需要在仓库中开启 Issues。未指定 `GITHUB_REPOSITORY` 时，Issue 链接指向 `a1den777/openfde`。
 
 部署参考 [GitHub Pages 自定义工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。

@@ -1,10 +1,207 @@
 ---
 import Layout from '../components/Layout.astro';
-import {resources,url} from '../data';
-import {ArrowUpRight} from 'lucide-astro';
+import {url,issueDraft} from '../data';
+import {resources,resourceKeywords} from '../resources.mjs';
+import {ArrowUpRight,Plus,Search,Bookmark,LayoutGrid,Compass,Sparkles,Palette,Workflow,Gamepad2,Send,Images,GraduationCap,BriefcaseBusiness} from 'lucide-astro';
+import {platforms,materials} from '../interactive';
+const legacyIds=['interactive','ideas',...platforms.map(p=>p.id),...materials.map(m=>m.id)];
+const suggest=issueDraft('[资源导航] 推荐网站','网站名称与原始链接\n\n适用场景\n\n推荐理由');
+const icons={discover:Compass,tools:Sparkles,design:Palette,templates:Workflow,play:Gamepad2,publish:Send,assets:Images,learn:GraduationCap,jobs:BriefcaseBusiness};
+const total=resources.reduce((n,g)=>n+g.sites.length,0);
 ---
-<Layout title="资源导航" active="resources/"><div class="wrap page">
-<div class="eyebrow">Resources</div><h1>资源导航</h1><p class="subtitle">查找国内外岗位、原始案例和可复用的开源项目。</p>
-<div class="actions"><a class="btn light" href={url('workflows/#tools')}>浏览 AI 工作流工具 →</a><a class="btn light" href={url('workflows/#people')}>了解创作者 →</a></div>
-{resources.map(g=><section class="section"><div class="row"><h2>{g.group}</h2></div><div class="more">{g.links.map(([title,desc,url])=><a href={url} target="_blank" rel="noopener"><h3>{title}<ArrowUpRight size={19}/></h3><p>{desc}</p></a>)}</div></section>)}
-</div></Layout>
+<Layout title="资源导航" desc="从国内外网站寻找产品灵感、AI 工具、创作模板、可玩作品、设计素材、课程与工作机会。" active="resources/">
+ <script define:vars={{legacyIds, destination:url('interactive/')}}>
+  function forwardLegacyLink(){
+   if(legacyIds.includes(location.hash.slice(1)))location.replace(destination+location.search+location.hash);
+  }
+  forwardLegacyLink();
+  window.addEventListener('hashchange',forwardLegacyLink);
+ </script>
+ <div class="wrap directory">
+  <div class="title">
+   <h1>资源导航</h1>
+   <a class="btn" href={suggest} target="_blank" rel="noopener"><Plus size={16}/>推荐网站</a>
+  </div>
+  <div class="toolbar">
+   <p>精选 <strong>{total}</strong> 个网站，覆盖 {resources.length} 类创作与工作场景。</p>
+   <label><Search size={18}/><input type="search" autocomplete="off" aria-label="搜索网站" placeholder="搜网站、域名或用途，如「配色」"/></label>
+  </div>
+  <div class="content">
+   <nav aria-label="资源分类">
+    <a href="#all" data-filter="all" aria-current="true"><LayoutGrid size={17}/>全部网站<small>{total}</small></a>
+    <a href="#saved" data-filter="saved"><Bookmark size={17}/>我的常用<small>0</small></a>
+    <div class="divider"></div>
+    {resources.map(g=>{
+     const Icon=icons[g.id];
+     return <a href={'#'+g.id} data-filter={g.id}><Icon size={17}/>{g.group}<small>{g.sites.length}</small></a>
+    })}
+   </nav>
+   <div class="results">
+    <div class="context" aria-live="polite" hidden></div>
+    {resources.map(g=><section data-topic={g.id}>
+     <h2>{g.group}<small>{g.sites.length}</small></h2>
+     <div class="sites">
+      {g.sites.map(site=><article data-terms={resourceKeywords(g,site).toLowerCase()}>
+       <a href={site.link} target="_blank" rel="noopener">
+        <div class="brandline">
+         <span class="logo" aria-hidden="true">
+          {site.name[0].toUpperCase()}
+          {site.icon&&<img loading="lazy" width="28" height="28" src={new URL(site.icon,site.link).href} alt="" referrerpolicy="no-referrer" data-glass-skip/>}
+         </span>
+         <h3>{site.name}<ArrowUpRight size={14}/></h3>
+        </div>
+        <p>{site.info}</p>
+       </a>
+       <button class="save" aria-label={'收藏'+site.name} aria-pressed="false" data-name={site.name} title="加入常用"><Bookmark size={17}/></button>
+      </article>)}
+     </div>
+    </section>)}
+    <div class="empty" hidden><h2></h2><p></p><button class="btn light">查看全部网站</button></div>
+   </div>
+  </div>
+  <p class="hint">常用网站保存在当前浏览器。部分网站需要登录或网络验证，使用素材前请查看原站授权说明。</p>
+ </div>
+</Layout>
+<script>
+ const root=document.querySelector<HTMLElement>('.directory')!;
+ const input=root.querySelector('input')!;
+ const nav=[...root.querySelectorAll<HTMLAnchorElement>('[data-filter]')];
+ const sections=[...root.querySelectorAll<HTMLElement>('[data-topic]')];
+ const entries=[...root.querySelectorAll('article')].map(card=>({
+  card,link:card.querySelector('a')!.href,button:card.querySelector('button')!,group:card.closest<HTMLElement>('[data-topic]')!.dataset.topic
+ }));
+ const empty=root.querySelector<HTMLElement>('.empty')!;
+ const status=root.querySelector<HTMLElement>('.context')!;
+ const key='openfde.resources.v1';
+ let saved=new Set<string>();
+ let local=true;
+ let active='all';
+ function read(){
+  try{
+   const values=JSON.parse(localStorage.getItem(key)||'[]');
+   if(Array.isArray(values))saved=new Set(values);
+  }catch{local=false}
+ }
+ function update(){
+  const words=input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let count=0,savedCount=0;
+  for(const {card,button,link,group} of entries){
+   const marked=saved.has(link);
+   if(marked)savedCount++;
+   button.setAttribute('aria-pressed',String(marked));
+   button.title=marked?'移出常用':'加入常用';
+   button.setAttribute('aria-label',(marked?'取消收藏':'收藏')+button.dataset.name);
+   const included=active==='all'||active===group||(active==='saved'&&marked);
+   card.hidden=!included||!words.every(w=>card.dataset.terms!.includes(w));
+   if(!card.hidden)count++;
+  }
+  for(const a of nav){
+   if(a.dataset.filter===active)a.setAttribute('aria-current','true');
+   else a.removeAttribute('aria-current');
+   if(a.dataset.filter==='saved')a.querySelector('small')!.textContent=String(savedCount);
+  }
+  for(const section of sections){
+   const size=section.querySelectorAll('article:not([hidden])').length;
+   section.hidden=!size;
+   section.querySelector('h2 small')!.textContent=String(size);
+  }
+  status.hidden=!words.length&&local;
+  status.textContent=[words.length?'找到 '+count+' 个网站':'',local?'':'存储不可用，收藏仅在本页有效。'].filter(Boolean).join(' · ');
+  empty.hidden=count>0;
+  if(!count){
+   const first=active==='saved'&&!savedCount;
+   empty.querySelector('h2')!.textContent=first?'还没有常用网站':'没有匹配的网站';
+   empty.querySelector('p')!.textContent=first?'点击网站右上角的书签，下次就能在这里找到它。':'换个关键词，或到全部网站中查找。';
+  }
+ }
+ function route(){
+  const hash=location.hash.slice(1);
+  const id=hash==='group-0'?'jobs':hash==='group-1'?'tools':hash;
+  active=nav.some(a=>a.dataset.filter===id)?id:'all';
+  input.value=new URLSearchParams(location.search).get('q')||'';
+  update();
+ }
+ nav.forEach(a=>a.onclick=()=>{
+  if(a.hash===location.hash)route();
+  if(root.getBoundingClientRect().top<0)root.scrollIntoView();
+ });
+ entries.forEach(({link,button})=>button.onclick=()=>{
+  if(saved.has(link))saved.delete(link);else saved.add(link);
+  try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{local=false}
+  update();
+ });
+ input.oninput=update;
+ empty.querySelector('button')!.onclick=()=>{
+  history.replaceState(null,'',location.pathname);route();input.focus();
+ };
+ root.querySelectorAll<HTMLImageElement>('.logo img').forEach(img=>{
+  const hide=()=>img.hidden=true;
+  img.addEventListener('error',hide,{once:true});
+  if(img.complete&&!img.naturalWidth)hide();
+ });
+ window.addEventListener('hashchange',route);
+ window.addEventListener('storage',e=>{if(e.key===key||e.key===null){read();update()}});
+ read();route();
+</script>
+<style>
+.directory{padding:32px 0 65px}
+.title,.toolbar,label,nav a,.brandline,h2,h3{display:flex;align-items:center;gap:10px}
+.title,.toolbar{justify-content:space-between}
+h1{font-size:35px;letter-spacing:-1px}
+.btn{font-size:14px;border-radius:24px;gap:6px;padding:9px 16px}
+.toolbar{margin:8px 0 26px;flex-wrap:wrap}
+p,label{font-size:15px;color:var(--muted);line-height:1.65}
+strong{color:var(--blue)}
+label{height:43px;padding:0 16px;border:1px solid #d8e2f3;border-radius:26px;width:min(100%,380px);background:#f9fbff;color:#6880a1}
+label:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #225af112}
+input{min-width:0;flex:1;outline:none;background:none;border:none;color:var(--ink);font-size:14px}
+.content{display:grid;grid-template-columns:184px minmax(0,1fr);gap:32px;align-items:start}
+nav{position:sticky;top:96px;max-height:calc(100dvh - 110px);overflow:auto;border:1px solid var(--line);border-radius:19px;padding:8px;background:#fbfcff}
+nav a{white-space:nowrap;padding:12px;border-radius:12px;color:#435777;font-size:14px;font-weight:500}
+nav svg{flex:none}
+nav small{margin-left:auto;font-size:12px;color:#7484a0}
+nav a:hover{color:var(--blue);background:#f3f7ff}
+nav a[aria-current]{background:#e9f1ff;color:#1a54df;font-weight:650}
+nav a[aria-current] small{color:inherit}
+.divider{border-top:1px solid var(--line);margin:7px 10px}
+section+section{margin-top:32px}
+section:first-of-type,section:where([hidden])+section{scroll-margin-top:100px}
+.results:not(:has(section:not([hidden]) ~ section:not([hidden]))) section{margin-top:0}
+h2{font-size:21px;letter-spacing:-.5px;margin-bottom:15px}
+h2 small{font-size:12px;background:#f0f4fc;color:#607595;border-radius:7px;padding:3px 7px}
+.sites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+article{position:relative;border:1px solid #dfe7f3;background:white;border-radius:16px;box-shadow:0 3px 10px #1c3a6c05;transition:border-color .2s,box-shadow .2s}
+article:hover{border-color:#b9cdfb;box-shadow:0 5px 18px #16499510}
+article a{display:block;padding:18px;min-height:100%;overflow-wrap:anywhere}
+.brandline{padding-right:23px}
+.logo{position:relative;display:grid;place-items:center;background:#eff4ff;color:#365aa3;width:32px;height:32px;flex:none;font-size:16px;font-weight:700;border-radius:9px;overflow:hidden}
+.logo img{position:absolute;background:white;object-fit:contain;width:100%;height:100%}
+h3{font-size:16px;line-height:1.45;gap:4px;letter-spacing:-.25px}
+h3 svg{color:#8496b3;flex:none}
+article a:hover h3,article a:hover h3 svg{color:var(--blue)}
+article p{margin-top:11px;font-size:13px;line-height:1.7}
+.save{display:grid;place-items:center;position:absolute;top:14px;right:8px;color:#8697b3;width:36px;height:36px;border-radius:50%}
+.save:hover,.save[aria-pressed=true]{color:var(--blue);background:#eef4ff}
+.save[aria-pressed=true] svg{fill:currentColor}
+.empty{text-align:center;padding:65px 14px;border-radius:16px;background:#f6f9ff}
+.empty h2{justify-content:center}.empty button{margin-top:18px}
+.hint,.context{font-size:13px;color:var(--muted)}
+.hint{margin-top:34px}.context{margin-bottom:18px}
+@media(max-width:1100px){.sites{grid-template-columns:repeat(2,minmax(0,1fr))}.content{gap:20px}}
+@media(max-width:880px){
+ .content{grid-template-columns:minmax(0,1fr);gap:23px}
+ nav{display:flex;flex-wrap:wrap;gap:5px;position:static;background:none;border:none;padding:0;overflow:visible;max-height:none}
+ nav a{background:#f5f7fb;padding:8px 12px;font-size:13px;border-radius:22px;gap:6px}
+ nav a[aria-current]{background:var(--blue);color:white}
+ nav small,nav .divider{display:none}
+ .toolbar{margin:10px 0 17px}
+}
+@media(max-width:680px){
+ .directory{padding:22px 0 48px}h1{font-size:29px}h2{font-size:20px}.btn{padding:8px 12px;font-size:13px}
+ .toolbar p{font-size:14px}label{width:100%}input{font-size:16px}input::placeholder{font-size:14px}
+ .sites{grid-template-columns:minmax(0,1fr);gap:10px}
+ nav a{padding:8px 10px}nav a:nth-child(n+4) svg{display:none}
+ article a{padding:14px 16px}.save{top:10px}.logo{width:28px;height:28px}
+ article p{margin:5px 0 0 38px}section+section{margin-top:24px}
+}
+</style>

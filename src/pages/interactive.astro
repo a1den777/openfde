@@ -1,0 +1,107 @@
+---
+import Layout from '../components/Layout.astro';
+import {issueDraft,url} from '../data';
+import {kits,projects} from '../projects';
+import {workflows} from '../workflows.mjs';
+const directions=[
+ ['内容产品','把连载小说做成分镜稿','先挑一章交付给作者，用试读反馈决定是否继续做整本。','workflows/storyboard/'],
+ ['个人服务','替小团队整理客户询盘','从十封脱敏邮件做样例，交付分类表、回复草稿和人工复核清单。','workflows/inbox/'],
+ ['互动应用','做一款能分享的轻量测验','用五道题验证读者愿不愿意玩完、分享，再决定要不要做定制版。','projects/SBTI/']
+];
+const starters=['xhs-series','video-notes','meeting-tasks'].map(id=>workflows.find(w=>w.id===id)!);
+const examples=['project-neko','GPTI','pearls'].map(id=>projects.find(p=>p.id===id)!);
+import {ArrowDown,Plus,Blocks,Lightbulb} from 'lucide-astro';
+import Platforms from '../components/Platforms.astro';
+import Ideas from '../components/Ideas.astro';
+import PopularWorks from '../components/PopularWorks.astro';
+const suggest=issueDraft('[AI 创业] 推荐资源','作品或平台名称\n\n作者与原始链接\n\n值得借鉴的一个操作\n\n体验入口或使用限制');
+---
+<Layout title="AI 创业" desc="给一人公司和独立创作者的 AI 创业指南。拆解热门项目、创作工作流、开源模板、分发渠道和变现依据。" active="interactive/">
+ <div class="wrap studio">
+  <div class="head">
+   <h1>AI 创业</h1>
+   <a class="btn" href={suggest} target="_blank" rel="noopener"><Plus size={16}/>推荐资源</a>
+   <p>给一人公司（OPC）和独立创作者。找一个具体需求，用 AI 做出第一版，再验证谁愿意用、谁愿意付费。</p>
+   <nav aria-label="AI 创业栏目">
+    <a href="#directions">创业方向</a><a href="#popular">热门项目</a><a href="#flows">AI 工作流</a>
+    <a href="#ideas">互动应用</a><a href="#kits">开源模板</a><a href="#interactive">分发渠道</a>
+    <a href="#money">变现案例</a><a href={url('workflows/#people')}>独立创作者 ↗</a>
+   </nav>
+  </div>
+  <section id="directions">
+   <div class="heading"><h2>创业方向</h2><a href={url('opportunities/')}>找公开需求 →</a></div>
+   <div class="tiles">{directions.map(([label,title,info,path])=><a href={url(path)}>
+    <small>{label} ↗</small><h3>{title}</h3><p>{info}</p>
+   </a>)}</div>
+  </section>
+  <section id="flows">
+   <div class="heading"><h2>AI 工作流</h2><a href={url('workflows/')}>全部 {workflows.length} 个工作流 →</a></div>
+   <div class="tiles compact">{starters.map(w=><a href={url('workflows/'+w.id+'/')}>
+    <small>{w.category} ↗</small><h3>{w.title}</h3>
+   </a>)}</div>
+  </section>
+  <PopularWorks/>
+  <section id="money">
+   <div class="heading"><h2>变现案例与假设</h2><a href={url('opportunities/#bili-s2')}>查看创作激励 →</a></div>
+   <div class="tiles">{examples.map(w=><a href={url('projects/'+w.id+'/')}>
+    <small>{w.proof} ↗</small><h3>{w.title}</h3><p>{w.note}</p>
+   </a>)}</div>
+  </section>
+  <section id="kits">
+   <div class="heading"><h2>开源模板与组件</h2><a href={url('workflows/#tools')}>工作流工具 →</a></div>
+   <div class="tiles">{Object.values(kits).map(k=><a href={k.href} target="_blank" rel="noopener">
+    <h3>{k.name} ↗</h3><p>{k.use}。</p>
+   </a>)}</div>
+  </section>
+  <section id="interactive">
+   <div class="heading">
+    <h2><Blocks size={22}/>分发渠道</h2>
+    <a href="#ideas">看选题灵感<ArrowDown size={15}/></a>
+   </div>
+   <Platforms/>
+   <p>发布权限与审核要求以平台为准，部分入口需要登录或使用电脑打开。</p>
+  </section>
+  <section id="ideas">
+   <h2><Lightbulb size={23}/>互动应用选题</h2>
+   <p>选择手里的素材，比较三个平台的改编思路。以下为 OpenFDE 原创选题，尚未上线。</p>
+   <Ideas/>
+  </section>
+ </div>
+</Layout>
+<style>
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tiles a{padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:#fff}
+#directions .tiles a{background:linear-gradient(115deg,#f4f8ff,#eaf1ff);border-color:#dae6fb}
+#directions .tiles a:nth-child(2){background:linear-gradient(115deg,#f4fcfc,#e6f7f6);border-color:#d5efec}
+#directions .tiles a:nth-child(3){background:linear-gradient(115deg,#faf8ff,#f1ecff);border-color:#e8defd}
+.tiles a:hover{box-shadow:0 6px 18px #122f6510;transform:translateY(-2px);color:var(--blue)}
+.tiles small{color:var(--blue);font-size:13px;font-weight:550}.tiles h3{font-size:18px;line-height:1.5}
+.tiles small+h3{margin-top:8px}.tiles p{margin-top:6px}.compact a{padding:15px 20px}.compact h3{font-size:16px}
+@media(max-width:760px){.tiles{grid-template-columns:1fr;gap:10px}.tiles a{padding:14px}.tiles h3{font-size:16px}.compact a{display:flex;align-items:center;gap:10px}.compact small{flex:none}.compact small+h3{margin-top:0;font-size:14px}}
+.studio{padding:32px 0 66px}
+.head,.heading,h2,.heading a{display:flex;align-items:center;gap:9px}
+.head,.heading{justify-content:space-between}
+.head{flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+nav a{background:#f1f5fd;color:#445778;padding:8px 14px;border-radius:20px;font-size:14px}
+nav a:hover{color:var(--blue)}
+@media(max-width:385px){nav a{font-size:13px;padding:8px 10px}}
+h1{font-size:35px;letter-spacing:-1px}
+.head p{width:100%;font-size:15px}
+.btn{font-size:14px;border-radius:24px;gap:6px;padding:9px 16px}
+section{margin-top:32px}
+.heading{margin-bottom:17px}
+.heading a,h2 svg{color:var(--blue)}
+.heading a{font-size:14px;font-weight:550}
+.heading a:hover{text-decoration:underline}
+h2{font-size:23px;letter-spacing:-.5px}
+p{font-size:14px;line-height:1.65;color:var(--muted)}
+#interactive>p{margin-top:14px}
+#ideas>p{margin:9px 0 18px}
+@media(max-width:680px){
+ .studio{padding:22px 0 48px}.head{padding-bottom:17px}
+ h1{font-size:29px}h2{font-size:20px}.head p{font-size:14px}
+ section{margin-top:24px}.btn{padding:8px 12px;font-size:13px}
+ .heading a{font-size:13px;gap:4px}
+}
+</style>
